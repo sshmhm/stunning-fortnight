@@ -1,0 +1,2249 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
+<meta name="theme-color" content="#F7F5EF">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="发芽">
+<meta name="application-name" content="发芽">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>发芽 · 大学生账本</title>
+<style>
+:root{
+  --bg:#F7F5EF; --card:#FFFFFF; --ink:#1F2B24; --ink2:#4A5A50; --grey:#8A968E;
+  --green:#3E8E5E; --green-d:#2A6B45; --green-l:#E4F0E6;
+  --gold:#C98A1E; --gold-l:#FBF0D8;
+  --red:#C0453A; --red-l:#FAE6E3;
+  --line:#E9E5DB;
+  --shadow:0 2px 18px rgba(31,43,36,.06);
+  --r:18px;
+  --btn-ink:#FFFFFF; --input-bg:#FFFFFF; --bar-bg:#EFEDE5;
+  --nav-bg:rgba(255,255,255,.94);
+  --toast-bg:rgba(31,43,36,.92); --toast-ink:#FFFFFF;
+  --sh-happy:#3E8E5E; --sh-plain:#5C9469; --sh-worry:#C9932A; --sh-dead:#A8613C;
+  --faint:#C4C0B6; --faint2:#B8B4AA; --arrow:#CFCBC2;
+  --tag-bg:#F3F1E9; --ring-bg:#EFEDE5; --soon:#C9803A;
+  --diag-ink:#7A5A14; --diag-b:#5E4410;
+  --diag-bad-ink:#8A2E26; --diag-bad-b:#7A241D;
+  --toast-green:#9FD3B4; --toast-adv:#CFCBC2;
+  --pot:#D9CFC0; --pot2:#C6BAA8; --pot3:#8E7B63;
+}
+/* 夜间：深底、亮芽，按钮改深色字免得糊在一起 */
+[data-theme="night"]{
+  --bg:#161A17; --card:#1F2521; --ink:#E6EBE5; --ink2:#A5B0A7; --grey:#7B8780;
+  --green:#5FC489; --green-d:#3E8E5E; --green-l:#223026;
+  --gold:#D9A441; --gold-l:#322917;
+  --red:#E0746B; --red-l:#38211F;
+  --line:#2A312C;
+  --shadow:0 2px 18px rgba(0,0,0,.45);
+  --btn-ink:#0F1A13; --input-bg:#242B26; --bar-bg:#2A312C;
+  --nav-bg:rgba(22,26,23,.94);
+  --toast-bg:rgba(240,244,238,.96); --toast-ink:#141A15;
+  --sh-happy:#5FC489; --sh-plain:#7FB98D; --sh-worry:#D9A441; --sh-dead:#C9805C;
+  --faint:#55605A; --faint2:#5A6560; --arrow:#5A6560;
+  --tag-bg:#2A312C; --ring-bg:#2A312C; --soon:#E0A05A;
+  --diag-ink:#E0C77A; --diag-b:#F0DCA0;
+  --diag-bad-ink:#F0AFA6; --diag-bad-b:#FFC9C0;
+  --toast-green:#2F7A52; --toast-adv:#7E8A83;
+  --pot:#4A4034; --pot2:#3E352B; --pot3:#6B5B49;
+}
+/* 考试周：灰蓝、低饱和，那阵子别拿亮色刺激自己 */
+[data-theme="exam"]{
+  --bg:#EEF0F2; --card:#FFFFFF; --ink:#242A30; --ink2:#4C565F; --grey:#88919A;
+  --green:#557687; --green-d:#3D5866; --green-l:#E2E8EC;
+  --gold:#8B7A63; --gold-l:#EFECE6;
+  --red:#A05F59; --red-l:#F0E6E5;
+  --line:#DDE1E5;
+  --shadow:0 2px 18px rgba(36,42,48,.06);
+  --btn-ink:#FFFFFF; --input-bg:#FFFFFF; --bar-bg:#DDE2E6;
+  --nav-bg:rgba(255,255,255,.94);
+  --toast-bg:rgba(36,42,48,.92); --toast-ink:#FFFFFF;
+  --sh-happy:#557687; --sh-plain:#6E8B98; --sh-worry:#8B7A63; --sh-dead:#A05F59;
+  --faint:#A9B1B8; --faint2:#A2AAB1; --arrow:#A9B1B8;
+  --tag-bg:#E8ECEF; --ring-bg:#DDE2E6; --soon:#8A6A4A;
+  --diag-ink:#5E4C2E; --diag-b:#43351F;
+  --diag-bad-ink:#6E2A24; --diag-bad-b:#5A1F1A;
+  --toast-green:#9FD3B4; --toast-adv:#CFCBC2;
+  --pot:#D3D6D9; --pot2:#C2C7CC; --pot3:#8B9299;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--bg);color:var(--ink);
+  transition:background .25s ease, color .25s ease;
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased}
+body{max-width:480px;margin:0 auto;min-height:100vh;padding-bottom:96px;position:relative;overflow-x:hidden}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+input{font:inherit;color:inherit;border:0;background:none;outline:none}
+input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+input[type=number]{-moz-appearance:textfield}
+.hide{display:none!important}
+
+/* 顶部 */
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:18px 20px 10px}
+.top h1{font-size:19px;font-weight:650;letter-spacing:.3px;display:flex;align-items:center;gap:7px}
+.top h1 .pen{color:var(--faint);flex:0 0 auto;margin-top:1px}
+.top h1.tappable{cursor:pointer}
+.top .sub{font-size:12px;color:var(--grey);margin-top:2px}
+.topbtns{display:flex;align-items:center;gap:1px;flex:0 0 auto}
+.ico{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:var(--ink2)}
+.ico:active{background:rgba(31,43,36,.06)}
+
+/* 芽 */
+.sprout{display:grid;grid-template-columns:132px 1fr;gap:6px;align-items:start;padding:2px 22px 10px}
+.sprout svg{display:block;width:132px;height:200px;overflow:visible}
+.buddy{display:block}
+.buddy{display:block;flex:0 0 auto;cursor:pointer;touch-action:none;-ms-touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:contain}
+.sprout-svg{transform-origin:50% 91%;will-change:transform}
+.sprout-breathe{transform-box:view-box;transform-origin:66px 182px}
+.eye{transform-box:fill-box;transform-origin:center;animation:blink 6.6s ease-in-out infinite}
+.buddy.pet .eyes-open{opacity:0}
+.buddy.pet .eyes-bliss{opacity:1}
+.eyes-bliss path{transition:opacity .18s}
+.eye-r{animation-delay:.035s}
+@keyframes blink{0%,94.4%,100%{transform:scaleY(1)}95.4%,96.6%{transform:scaleY(.12)}}
+.buddy.tap .sprout-svg{animation:squish .34s cubic-bezier(.3,1.5,.5,1)}
+@keyframes squish{0%{transform:scale(1,1)}32%{transform:scale(1.05,.96)}66%{transform:scale(.98,1.02)}100%{transform:scale(1,1)}}
+.buddy.grab{cursor:grabbing}
+.buddy.grab .sprout-svg{animation:none}
+@media (prefers-reduced-motion:reduce){
+  .eye,.buddy.tap .sprout-svg{animation:none!important}
+}
+.bubble{position:relative;background:var(--card);border-radius:16px;padding:12px 14px;box-shadow:var(--shadow);font-size:13.5px;color:var(--ink2);line-height:1.6}
+.bubble:before{content:"";position:absolute;left:-6px;top:26px;width:12px;height:12px;background:var(--card);transform:rotate(45deg);border-radius:3px}
+.sprout .bubble{align-self:start;margin-top:18px}
+.bubble b{color:var(--ink);font-weight:650}
+.bubble .adv{display:block;margin-top:8px;padding-top:8px;border-top:1px dashed var(--line);color:var(--ink2);font-size:12.5px}
+
+/* 主数字卡 */
+.hero{margin:0 18px 14px;background:var(--card);border-radius:var(--r);padding:18px 18px 16px;box-shadow:var(--shadow)}
+.hero .lab{font-size:12px;color:var(--grey);letter-spacing:.4px}
+.hero .big{font-size:40px;font-weight:250;letter-spacing:-1px;line-height:1.1;margin:4px 0 2px;font-variant-numeric:tabular-nums}
+.hero .big small{font-size:22px;font-weight:300;color:var(--ink2);margin-right:2px}
+.hero .meta{font-size:12.5px;color:var(--grey)}
+.hero .meta b{color:var(--ink2);font-weight:600}
+.bar{height:9px;border-radius:9px;background:var(--bar-bg);overflow:hidden;margin:14px 0 10px;position:relative}
+.bar i{display:block;height:100%;border-radius:9px;transition:width .5s cubic-bezier(.3,.9,.3,1)}
+.bar .tick{position:absolute;top:-3px;width:2px;height:15px;background:var(--ink);opacity:.25;border-radius:2px}
+.tips{display:flex;justify-content:space-between;font-size:12px;color:var(--grey)}
+.tips b{color:var(--ink);font-weight:650;font-variant-numeric:tabular-nums}
+.bal{display:flex;justify-content:space-between;margin-top:12px;padding-top:11px;border-top:1px dashed var(--line);font-size:12px;color:var(--grey)}
+.bal b{color:var(--ink2);font-weight:650;font-variant-numeric:tabular-nums}
+
+/* 一共攒下 */
+.allbal .row{display:flex;align-items:flex-end;justify-content:space-between;gap:10px}
+.allbal .lab2{font-size:12px;color:var(--grey);letter-spacing:.4px}
+.allbal .v{font-size:32px;font-weight:300;letter-spacing:-.8px;line-height:1.15;margin-top:4px;font-variant-numeric:tabular-nums}
+.allbal .v small{font-size:18px;font-weight:300;color:var(--ink2);margin-right:2px}
+.allbal .tag{font-size:11.5px;color:var(--grey);background:var(--tag-bg);padding:4px 10px;border-radius:99px;white-space:nowrap}
+.allbal .hint{font-size:11.5px;color:var(--grey);margin-top:9px;line-height:1.65}
+
+/* 卡片 */
+.card{background:var(--card);border-radius:var(--r);padding:16px 16px 12px;margin:0 18px 14px;box-shadow:var(--shadow)}
+.card h3{font-size:13px;font-weight:650;color:var(--ink2);letter-spacing:.3px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:baseline}
+.card h3 span{font-weight:500;color:var(--grey);font-size:12px}
+
+/* 记录 */
+.row{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid #F2EFE8}
+.row:last-child{border-bottom:0;padding-bottom:4px}
+.ic{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-size:17px;flex:0 0 auto}
+.row .t{flex:1;min-width:0}
+.row .t b{display:block;font-size:14px;font-weight:550;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .t s{display:block;font-size:11.5px;color:var(--grey);text-decoration:none;margin-top:1px}
+.amt{font-size:15.5px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.2px;flex:0 0 auto}
+.empty{text-align:center;color:var(--grey);font-size:13px;padding:26px 0 18px}
+
+/* ddl 行 */
+.ddl-row{display:flex;align-items:center;gap:11px;padding:12px 0;border-top:1px solid var(--line2,#F2F0E9)}
+.ddl-row:first-of-type{border-top:0}
+.ddl-check{flex:0 0 auto;width:22px;height:22px;border-radius:50%;border:1.6px solid #D9D5CB;
+  background:var(--input-bg);color:var(--btn-ink);font-size:12px;line-height:1;display:grid;place-items:center;transition:.15s}
+.ddl-check.on{background:var(--green);border-color:var(--green)}
+.ddl-main{flex:1;min-width:0}
+.ddl-t{font-size:14px;font-weight:550;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ddl-s{font-size:11.5px;color:var(--grey);margin-top:2px}
+.ddl-tag{flex:0 0 auto;font-size:11.5px;color:var(--grey);font-variant-numeric:tabular-nums}
+.ddl-tag.today{color:var(--red);font-weight:600}
+.ddl-tag.soon{color:var(--soon);font-weight:550}
+.ddl-tag.over{color:var(--grey)}
+.ddl-row.done .ddl-t{color:var(--grey);text-decoration:line-through}
+.ddl-row.done .ddl-s{opacity:.7}
+.mini{font-size:12px;color:var(--green-d);background:var(--green-l);padding:5px 11px;border-radius:20px;font-weight:550}
+
+/* 底部导航 */
+nav{position:fixed;left:0;right:0;bottom:0;max-width:480px;margin:0 auto;background:var(--nav-bg);
+  backdrop-filter:blur(14px);border-top:1px solid var(--line);display:flex;padding:6px 0 calc(6px + env(safe-area-inset-bottom));z-index:20}
+nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;color:var(--grey);font-size:10.5px}
+nav button svg{width:22px;height:22px}
+nav button.on{color:var(--green)}
+
+/* fab */
+.fab{position:fixed;right:calc(50% - 240px + 18px);bottom:calc(84px + env(safe-area-inset-bottom));width:56px;height:56px;border-radius:50%;
+  background:var(--green);color:var(--btn-ink);display:grid;place-items:center;box-shadow:0 8px 24px rgba(62,142,94,.36);z-index:21;transition:transform .16s}
+.fab:active{transform:scale(.93)}
+@media(max-width:516px){.fab{right:18px}}
+
+/* 弹层 */
+.veil{position:fixed;inset:0;background:rgba(24,34,28,.42);opacity:0;pointer-events:none;transition:opacity .22s;z-index:30}
+.veil.on{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;max-width:480px;margin:0 auto;background:var(--bg);
+  border-radius:22px 22px 0 0;padding:8px 20px calc(20px + env(safe-area-inset-bottom));
+  transform:translateY(102%);transition:transform .3s cubic-bezier(.3,.9,.3,1);z-index:31;max-height:92vh;overflow-y:auto}
+.sheet.on{transform:translateY(0)}
+.grab{width:38px;height:4px;border-radius:4px;background:#DAD6CC;margin:6px auto 14px}
+.sheet h2{font-size:16px;font-weight:650;margin-bottom:14px}
+.sheet h2 em{font-style:normal;color:var(--grey);font-weight:400;font-size:13px}
+
+/* 金额输入 */
+.money{display:flex;align-items:baseline;gap:6px;padding:6px 0 14px;border-bottom:2px solid var(--ink)}
+.money span{font-size:24px;font-weight:300;color:var(--ink2)}
+.money input{flex:1;font-size:42px;font-weight:250;letter-spacing:-1px;width:100%}
+.money input::placeholder{color:var(--arrow)}
+
+/* 分类九宫格 */
+.cats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:16px 0 4px}
+.cat{display:flex;flex-direction:column;align-items:center;gap:5px;padding:9px 2px;border-radius:12px;border:1.5px solid transparent;font-size:11.5px;color:var(--ink2);transition:.15s}
+.cat i{font-size:20px;font-style:normal;line-height:1}
+.cat.on{background:var(--green-l);border-color:var(--green);color:var(--green-d);font-weight:600}
+
+.field{display:flex;gap:8px;margin-top:12px}
+.field input{flex:1;background:var(--input-bg);border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;font-size:14px}
+.field input:focus{border-color:var(--green)}
+.nm-input{width:100%;background:var(--input-bg);border:1.5px solid var(--line);border-radius:14px;padding:15px 16px;font-size:16.5px;font-weight:600;letter-spacing:.2px}
+.nm-input:focus{border-color:var(--green)}
+.nm-input::placeholder{color:var(--faint);font-weight:400}
+.btn{width:100%;margin-top:18px;background:var(--green);color:var(--btn-ink);border-radius:14px;padding:15px;font-size:15.5px;font-weight:600;
+  box-shadow:0 6px 18px rgba(62,142,94,.28)}
+.btn:disabled{background:var(--bar-bg);box-shadow:none;color:var(--grey)}
+.btn.ghost{background:var(--card);color:var(--red);box-shadow:none;border:1.5px solid var(--red-l);margin-top:10px}
+
+/* 统计 */
+.stat-big{font-size:34px;font-weight:250;letter-spacing:-.8px;font-variant-numeric:tabular-nums}
+.stat-big small{font-size:19px;color:var(--ink2);margin-right:2px}
+.catline{display:flex;align-items:center;gap:10px;padding:9px 0}
+.catline .n{width:66px;font-size:13px;color:var(--ink2);flex:0 0 auto;display:flex;align-items:center;gap:5px}
+.catline .b{flex:1;height:8px;border-radius:8px;background:#F0EEE6;overflow:hidden}
+.catline .b i{display:block;height:100%;border-radius:8px}
+.catline .v{width:64px;text-align:right;font-size:12.5px;font-variant-numeric:tabular-nums;color:var(--ink2);flex:0 0 auto}
+
+.days{display:flex;align-items:flex-end;gap:3px;height:108px;margin:8px 0 4px}
+.days .d{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px}
+.days .d i{width:100%;max-width:14px;border-radius:4px 4px 2px 2px;background:var(--green-l)}
+.days .d.today i{background:var(--green)}
+.days .d s{font-size:9px;color:var(--faint);text-decoration:none}
+
+.diag{background:var(--gold-l);border-radius:14px;padding:13px 14px;font-size:13px;color:var(--diag-ink);line-height:1.65}
+.diag b{color:var(--diag-b)}
+.diag.bad{background:var(--red-l);color:var(--diag-bad-ink)}
+.diag.bad b{color:var(--diag-bad-b)}
+
+/* 周报 */
+.card.week{padding-bottom:14px}
+.wk{display:flex;align-items:flex-end;justify-content:space-between;gap:10px}
+.wk-num{font-size:32px;font-weight:250;letter-spacing:-.8px;font-variant-numeric:tabular-nums;line-height:1.1}
+.wk-num small{font-size:18px;color:var(--ink2);margin-right:2px}
+.wk-sub{font-size:12px;color:var(--grey);margin-top:3px}
+.wk-r{text-align:right;font-size:12.5px;line-height:1.5}
+.wk-r span{font-weight:650;font-variant-numeric:tabular-nums}
+.wk-r .up{color:var(--red)}
+.wk-r .down{color:var(--green)}
+.wk-r s{color:var(--faint2);text-decoration:none;font-size:11.5px}
+.wk-verdict{margin-top:11px;padding-top:11px;border-top:1px dashed var(--line);font-size:13px;color:var(--ink2);line-height:1.6}
+.wk-verdict b{color:var(--ink);font-weight:650}
+
+/* 人格选择 */
+.persona{display:flex;flex-direction:column;gap:10px;margin-top:4px}
+.pcard{display:flex;align-items:center;gap:12px;padding:14px 15px;border-radius:14px;background:var(--card);border:1.5px solid var(--line);text-align:left}
+.pcard.on{border-color:var(--green);background:var(--green-l)}
+.pcard i{font-size:24px;font-style:normal;line-height:1}
+.pcard .pt{flex:1}
+.pcard .pt b{display:block;font-size:14.5px;font-weight:650}
+.pcard .pt s{display:block;font-size:12px;color:var(--grey);text-decoration:none;margin-top:2px}
+.pcard .ck{color:var(--green);font-weight:700;opacity:0}
+.pcard.on .ck{opacity:1}
+
+/* 目标 */
+.goal-wrap{text-align:center;padding:6px 0 4px}
+.ring{position:relative;width:150px;height:150px;margin:0 auto 12px}
+.ring svg{transform:rotate(-90deg)}
+.ring .pct{position:absolute;inset:0;display:grid;place-items:center;font-size:26px;font-weight:300;letter-spacing:-.5px}
+.row-btn{display:flex;align-items:center;justify-content:space-between;padding:15px 0;border-bottom:1px solid #F2EFE8;font-size:14.5px}
+.row-btn:last-child{border-bottom:0}
+.row-btn .r{color:var(--grey);font-size:13px;display:flex;align-items:center;gap:4px}
+
+.toast{position:fixed;left:50%;bottom:120px;transform:translate(-50%,10px);background:var(--toast-bg);color:var(--toast-ink);
+  padding:10px 18px;border-radius:22px;font-size:13px;opacity:0;pointer-events:none;transition:.22s;z-index:60;white-space:nowrap}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.toast.tap{pointer-events:auto;cursor:pointer;white-space:normal;max-width:min(86vw,420px);
+  line-height:1.6;padding:13px 17px 12px;text-align:left;border-radius:16px;background:rgba(31,43,36,.95)}
+.toast.tap b{display:block;font-size:13.5px;margin-bottom:4px}
+.toast.tap span.adv{display:block;font-size:12.5px;color:var(--toast-adv);margin-top:3px}
+.toast.tap i{display:block;margin-top:9px;font-style:normal;font-size:12.5px;color:var(--toast-green)}
+
+/* ===== 入场：只在页面加载时播一次，切 tab 不重播 ===== */
+@keyframes iFade{from{opacity:0}to{opacity:1}}
+@keyframes iUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes iPop{from{opacity:0;transform:translateY(12px) scale(.86)}
+  60%{opacity:1;transform:translateY(-2px) scale(1.04)}
+  to{opacity:1;transform:none}}
+body.intro .top{animation:iFade .34s ease backwards}
+body.intro .sprout svg{animation:iPop .54s cubic-bezier(.22,1.16,.4,1) backwards}
+body.intro .bubble{animation:iUp .44s ease backwards}
+body.intro .hero{animation:iUp .48s ease backwards}
+body.intro .card{animation:iUp .48s ease backwards}
+body.intro nav{animation:iUp .44s ease backwards}
+body.intro .fab{animation:iPop .46s cubic-bezier(.22,1.16,.4,1) backwards}
+body.intro .toast{animation:none}
+@media (prefers-reduced-motion:reduce){
+  body.intro .top,body.intro .sprout svg,body.intro .bubble,
+  body.intro .hero,body.intro .card,body.intro nav,
+  body.intro .fab{animation:none!important}
+}
+</style>
+<script>
+/* 先把主题钉在 <html> 上，免得开页先闪一下白再变黑 */
+(function(){
+  try{
+    var d = JSON.parse(localStorage.getItem('faya_v2') || localStorage.getItem('faya_v1') || 'null');
+    var t = (d && d.sprout && d.sprout.theme) || 'auto';
+    if(t === 'auto') t = (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'night' : 'day';
+    document.documentElement.dataset.theme = t;
+  }catch(e){}
+})();
+</script>
+</head>
+<body class="intro">
+
+<div id="app"></div>
+
+<button class="fab" id="fab" aria-label="记一笔">
+  <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+</button>
+
+<nav id="nav">
+  <button data-v="book" class="on">
+    <svg viewBox="0 0 24 24" fill="none"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v18H6.5A2.5 2.5 0 0 1 4 18.5v-13Z" stroke="currentColor" stroke-width="1.7"/><path d="M8 8h7M8 12h5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+    <span>账本</span>
+  </button>
+  <button data-v="stats">
+    <svg viewBox="0 0 24 24" fill="none"><path d="M5 19V11M12 19V5M19 19v-6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+    <span>统计</span>
+  </button>
+  <button data-v="goal">
+    <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="12" r="3.2" stroke="currentColor" stroke-width="1.7"/></svg>
+    <span>目标</span>
+  </button>
+  <button data-v="ddl">
+    <svg viewBox="0 0 24 24" fill="none"><rect x="4" y="5.5" width="16" height="14" rx="3" stroke="currentColor" stroke-width="1.7"/><path d="M8 3.5v4M16 3.5v4M8 12h3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+    <span>ddl</span>
+  </button>
+</nav>
+
+<div class="veil" id="veil"></div>
+<div class="sheet" id="sheet"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============ 数据
+   结构：
+   { v:2,
+     sprout:  { persona, payday }                        ← 芽自己的身份，跨模块共用
+     modules: { ledger: { budget, goalName, goalAmount, records } } }
+   以后加「待办」「复习」只往 modules 里开一块，芽和外壳都不用动。 */
+const KEY = 'faya_v2';
+const LEGACY_KEY = 'faya_v1';        // 旧版扁平结构，只读不写
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+
+const CATS = [
+  {k:'meal',  n:'吃饭', e:'🍚', c:'#E0A03C'},
+  {k:'take',  n:'外卖', e:'🛵', c:'#D9683C'},
+  {k:'daily', n:'日用', e:'🧴', c:'#6FA8A0'},
+  {k:'traffic',n:'交通',e:'🚌', c:'#5B8FC9'},
+  {k:'study', n:'学习', e:'📚', c:'#7C6FB0'},
+  {k:'social',n:'社交', e:'🍻', c:'#C65B7C'},
+  {k:'fun',   n:'娱乐', e:'🎮', c:'#4E9F6E'},
+  {k:'other', n:'其他', e:'📦', c:'#98A29B'}
+];
+const catMap = Object.fromEntries(CATS.map(c => [c.k, c]));
+
+const DEFAULTS = {
+  v: 2,
+  sprout: {
+    persona: 'chill',    // 芽的人格
+    payday: 1,           // 生活费到账日（1-31），决定"一期"从哪天算到哪天
+    remind: true,        // 记账提醒（页面开着时才生效）
+    remindAt: '21:00',   // 每天几点提醒
+    appName: '',         // 首页显示的名字，空 = 「发芽」
+    theme: 'auto'        // day / night / exam / auto（auto = 跟随系统）
+  },
+  modules: {
+    ledger: {
+      budget: 2000,      // 每月生活费
+      goalName: '',      // 存钱目标名
+      goalAmount: 0,     // 目标金额
+      records: []
+    },
+    ddl: {
+      items: []          // {id, title, due, kind, done}  due = 'YYYY-MM-DD'
+    }
+  }
+};
+
+const PERSONAS = {
+  strict: {name:'省钱芽', emo:'🧊', desc:'只认数字，不讲情面'},
+  chill:  {name:'佛系芽', emo:'🍃', desc:'不催你，只提醒'},
+  savage: {name:'毒舌芽', emo:'🌶️', desc:'嘴上不饶人，但都是实话'}
+};
+
+
+/* 把任意旧格式搬成当前结构：v1 扁平 → v2 分层 */
+function migrate(d){
+  const s = JSON.parse(JSON.stringify(DEFAULTS));   // 深拷贝，不共享引用
+  if(!d || typeof d !== 'object') return s;
+  if(d.v === 2 && d.modules && typeof d.modules === 'object'){
+    if(d.sprout) Object.assign(s.sprout, d.sprout);
+    if(d.modules.ledger) Object.assign(s.modules.ledger, d.modules.ledger);
+    if(d.modules.ddl) Object.assign(s.modules.ddl, d.modules.ddl);
+    if(!Array.isArray(s.modules.ledger.records)) s.modules.ledger.records = [];
+    if(!Array.isArray(s.modules.ddl.items)) s.modules.ddl.items = [];
+    return s;
+  }
+  if(d.persona) s.sprout.persona = d.persona;
+  if(d.payday) s.sprout.payday = d.payday;
+  const L = s.modules.ledger;
+  if(typeof d.budget === 'number') L.budget = d.budget;
+  if(typeof d.goalName === 'string') L.goalName = d.goalName;
+  if(typeof d.goalAmount === 'number') L.goalAmount = d.goalAmount;
+  if(Array.isArray(d.records)) L.records = d.records;
+  return s;
+}
+
+/* 兼容层：业务代码照旧写 state.budget / state.records / state.persona，
+   这里接到新结构上，都不用改。
+   enumerable:false 让 JSON.stringify 只输出 v/sprout/modules，不重复存一份。 */
+const ALIAS = {
+  budget:     ['modules', 'ledger', 'budget'],
+  goalName:   ['modules', 'ledger', 'goalName'],
+  goalAmount: ['modules', 'ledger', 'goalAmount'],
+  records:    ['modules', 'ledger', 'records'],
+  ddls:       ['modules', 'ddl', 'items'],
+  persona:    ['sprout', 'persona'],
+  payday:     ['sprout', 'payday'],
+  remind:     ['sprout', 'remind'],
+  remindAt:   ['sprout', 'remindAt'],
+  appName:    ['sprout', 'appName'],
+  theme:      ['sprout', 'theme']
+};
+function link(s){
+  Object.keys(ALIAS).forEach(k => {
+    const path = ALIAS[k];
+    const box = path.length === 3 ? s[path[0]][path[1]] : s[path[0]];
+    const field = path[path.length - 1];
+    Object.defineProperty(s, k, {
+      get(){ return box[field]; },
+      set(v){ box[field] = v; },
+      enumerable: false,
+      configurable: true
+    });
+  });
+  return s;
+}
+
+let state = load();
+let tab = 'book';
+let draft = null;
+
+function load(){
+  try{
+    const raw = localStorage.getItem(KEY) || localStorage.getItem(LEGACY_KEY);
+    return link(migrate(raw ? JSON.parse(raw) : null));
+  }catch(e){ return link(migrate(null)); }
+}
+
+/* ============ 外观：三套主题 + 首页名字 ============ */
+const THEMES = {
+  auto:  {name:'跟随系统', emo:'🌗', desc:'手机开深色，它也跟着深'},
+  day:   {name:'日间',    emo:'🌤', desc:'米白底，白天看着舒服'},
+  night: {name:'夜间',    emo:'🌙', desc:'深底亮芽，睡前记不刺眼'},
+  exam:  {name:'考试周',  emo:'📘', desc:'灰蓝低饱和，人烦的时候别看花眼'}
+};
+
+function systemDark(){
+  try{ return !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches); }
+  catch(e){ return false; }
+}
+
+/* auto 解析成具体的一套 */
+function themeResolved(){
+  const t = state.theme || 'auto';
+  if(t !== 'auto') return t;
+  return systemDark() ? 'night' : 'day';
+}
+
+/* 只换根上的 data-theme，CSS 变量自己接管，不碰任何布局 */
+function applyTheme(){
+  const t = themeResolved();
+  document.documentElement.dataset.theme = t;
+  /* 等一帧再读 --bg，否则拿到的是上一套的颜色 */
+  requestAnimationFrame(() => {
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if(!meta) return;
+    const c = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();
+    if(c) meta.setAttribute('content', c);
+  });
+}
+
+function appName(){
+  const n = (state.appName || '').trim();
+  return n || '发芽';
+}
+
+/* 右上角那个小图标：现在是深色就画太阳，浅色就画月亮 */
+function themeIcon(){
+  return themeResolved() === 'night'
+    ? `<svg width="19" height="19" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="4.2" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.6v2.1M12 19.3v2.1M2.6 12h2.1M19.3 12h2.1M5.3 5.3l1.5 1.5M17.2 17.2l1.5 1.5M18.7 5.3l-1.5 1.5M6.8 17.2l-1.5 1.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>`
+    : `<svg width="19" height="19" viewBox="0 0 24 24" fill="none"><path d="M20.2 14.6A8.3 8.3 0 0 1 9.4 3.8 8.6 8.6 0 1 0 20.2 14.6Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>`;
+}
+
+function syncTitle(){
+  document.title = appName() + ' · 大学生账本';
+}
+
+/* 系统深浅色变了，只有 auto 才跟着动 */
+try{
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+    if((state.theme || 'auto') === 'auto') applyTheme();
+  });
+}catch(e){}
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} }
+
+/* ============ 工具 ============ */
+const pad = n => String(n).padStart(2,'0');
+const ymd = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const today = () => ymd(new Date());
+const money = n => (Math.round(n*100)/100).toLocaleString('zh-CN',{minimumFractionDigits:2, maximumFractionDigits:2});
+const money0 = n => Math.round(n).toLocaleString('zh-CN');
+const esc = s => String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+
+/* 账期：从「到账日」这天算起，到下个到账日前一天结束 */
+const paydayOf = () => Math.min(Math.max(parseInt(state && state.payday, 10) || 1, 1), 31);
+
+/* 某个月的"到账日"：31 号遇到小月，自动落到该月最后一天 */
+function paydayIn(y, m, p){
+  const last = new Date(y, m + 1, 0).getDate();
+  return new Date(y, m, Math.min(p, last));
+}
+
+function periodStartOn(base, p){
+  const d = new Date(base.getFullYear(), base.getMonth(), base.getDate());
+  const cand = paydayIn(d.getFullYear(), d.getMonth(), p);
+  return d >= cand ? cand : paydayIn(d.getFullYear(), d.getMonth() - 1, p);
+}
+
+function monthInfo(){
+  const now = new Date();
+  const p = paydayOf();
+  const start = periodStartOn(now, p);
+  const nextS = paydayIn(start.getFullYear(), start.getMonth() + 1, p);
+  const end = new Date(nextS);
+  end.setDate(nextS.getDate() - 1);
+  const DAY = 86400000;
+  const days = Math.round((end - start) / DAY) + 1;
+  const t0 = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const day = Math.min(Math.max(Math.round((t0 - start) / DAY) + 1, 1), days);
+  const left = Math.max(days - day + 1, 1);
+  const label = p === 1
+    ? `${start.getMonth() + 1} 月`
+    : `${start.getMonth() + 1}/${start.getDate()}–${end.getMonth() + 1}/${end.getDate()}`;
+  return {y: start.getFullYear(), m: start.getMonth(), days, day, left,
+          start: ymd(start), end: ymd(end), key: ymd(start), label,
+          word: p === 1 ? '这个月' : '这期', payday: p};
+}
+
+/* 一共经历了多少个账期（有记录的 + 当前期） */
+function periodCount(){
+  const p = paydayOf();
+  const keys = new Set();
+  state.records.forEach(r => keys.add(ymd(periodStartOn(new Date(r.date + 'T00:00:00'), p))));
+  keys.add(monthInfo().key);
+  return keys.size;
+}
+
+function monthRecords(){
+  const mi = monthInfo();
+  return state.records.filter(r => r.date >= mi.start && r.date <= mi.end)
+                      .sort((a,b) => b.date.localeCompare(a.date) || b.ts - a.ts);
+}
+
+/* 每日柱的横轴标签：账期内第 i 天对应的"日" */
+function dayLabel(mi, i){
+  const d = new Date(mi.start + 'T00:00:00');
+  d.setDate(d.getDate() + i);
+  return String(d.getDate());
+}
+function sum(list){ return list.reduce((s,r) => s + r.amount, 0); }
+
+/* ============ 芽（公共层）
+   芽不认识任何业务。它只吃一份 facts：
+     { mood, left, perDay, daysLeft, count, bal, streak }
+   哪个模块把 facts 算好喂进来，芽就替那个模块说话。
+   加「待办」「复习」模块时，只要自己算 facts，这里一行都不用改。 */
+const MOOD_LOOK = {
+  happy: {color:'var(--sh-happy)', tilt:-2, leaf:10},
+  plain: {color:'var(--sh-plain)', tilt:3,  leaf:0},
+  worry: {color:'var(--sh-worry)', tilt:8,  leaf:-10},
+  dead:  {color:'var(--sh-dead)',  tilt:16, leaf:-30}
+};
+
+/* 只看「超前 / 滞后」一个信号，跟具体记什么账无关 */
+function moodOf(o){
+  if(o.over) return 'dead';
+  if(o.dev > 0.22) return 'worry';
+  if(o.dev > 0.08) return 'plain';
+  return 'happy';
+}
+
+/* ============ 记账模块 → 芽的事实 ============ */
+function sproutState(){
+  const mi = monthInfo();
+  const list = monthRecords();
+  const spent = sum(list);
+  const budget = state.budget || 2000;
+  const ratio = budget > 0 ? spent / budget : 0;     // 花掉比例
+  const tp = mi.days > 0 ? mi.day / mi.days : 0;     // 时间进度
+  const dev = ratio - tp;                            // 超前 / 滞后
+  const left = budget - spent;
+  const perDay = (left > 0 && mi.left > 0) ? left / mi.left : 0;
+  const mood = moodOf({over: ratio >= 1, dev});
+  const look = MOOD_LOOK[mood];
+
+  /* ddl 模块也往这里喂一格：芽要能看见你什么时候最忙 */
+  const dl = (typeof ddlDays === 'function') ? (state.ddls || []).filter(x => !x.done) : [];
+  const dueToday = dl.filter(x => ddlDays(x) === 0).length;
+  const dueSoon = dl.filter(x => { const d = ddlDays(x); return d !== null && d >= 0 && d <= 3; }).length;
+
+  return {spent, budget, ratio, tp, dev, left, perDay,
+          mood, color: look.color, tilt: look.tilt, leaf: look.leaf,
+          progress: Math.min(ratio, 1), mi, count: list.length,
+          /* 芽开口需要的纯事实，由本模块算好 */
+          facts: {
+            mood, left, perDay, daysLeft: mi.left,
+            count: list.length, bal: totalBalance(), streak: streak(),
+            dueToday, dueSoon
+          }};
+}
+
+/* ============ 芽的台词 ============ */
+const TALK = {
+  strict: {
+    happy: [
+      ['还剩一大半。', '别高兴太早，中旬最容易崩。', '日均别超 <b>¥{pd}</b>，继续保持。'],
+      ['花得比时间慢。', '省下来的才算你的。', '照这个速度，月底能剩 <b>¥{left}</b>。'],
+      ['有进步。', '但别奖励自己。', '奖励一次，等于白省三天。'],
+      ['{streak} 天连续记账。', '这点比省钱更难。', '习惯先立住，钱自然就管住了。']
+    ],
+    plain: [
+      ['进度正常。', '不快不慢，正好。', '剩 {ld} 天，日均卡死 <b>¥{pd}</b>。'],
+      ['没超，但也别松。', '每一笔都得记，别漏。', '漏一笔，判断就废了。'],
+      ['现在省一块，月底多一块。', '别小看这几块钱。', '一天省 10 块，一个月是 300。'],
+      ['累计结余 <b>¥{bal}</b>。', '这是你的底。', '别动它，除非真的急。']
+    ],
+    worry: [
+      ['花超时间进度一截。', '立刻停掉外卖。', '剩 {ld} 天，每天只能 <b>¥{pd}</b>。'],
+      ['¥{pd} 一天。', '食堂、走路、不买奶茶。', '这三样做到，月底不会崩。'],
+      ['你现在花的每一笔，', '都在偷月底的钱。', '想清楚再点确认。'],
+      ['余额掉得太快。', '不是提醒，是警告。', '接下来两周，只花必需的。']
+    ],
+    dead: [
+      ['超了 <b>¥-{left}</b>。', '剩下的日子只吃食堂。', '记住这个感觉，下期开头就收着。'],
+      ['账上没数了。', '下笔钱到之前，只花必需。', '别再点外卖了，真的。'],
+      ['超支。', '这不是意外，是月初太松。', '下个月 1 号，先把预算写下来。'],
+      ['我不行了。', '你也是。', '撑到月底，然后重来。']
+    ]
+  },
+  chill: {
+    happy: [
+      ['挺好。', '你比大多数人有数。', '还剩 <b>¥{left}</b>，慢慢花。'],
+      ['不着急，慢慢来。', '现在这样就行。', '一天 <b>¥{pd}</b>，够用。'],
+      ['钱还够。', '先过好眼前这段。', '想存就存一点，不想也别勉强。'],
+      ['{streak} 天没断过。', '挺好的一件事。', '记账这事，坚持比精确重要。']
+    ],
+    plain: [
+      ['差不多。', '不用太紧，也别太松。', '一天 <b>¥{pd}</b>，正常水平。'],
+      ['正常节奏。', '想省就省点，想花也别憋着。', '别为了省钱把日子过难看了。'],
+      ['今天花得不多。', '挺好的。', '按这个走，月底还有 <b>¥{left}</b>。'],
+      ['累计存下 <b>¥{bal}</b>。', '不算多，但也是钱。', '留着，别动。']
+    ],
+    worry: [
+      ['有点快了。', '要不要考虑下食堂？', '剩 {ld} 天，一天 <b>¥{pd}</b>。'],
+      ['还剩 <b>¥{pd}</b> 一天。', '还行，就是别大手大脚。', '外卖少点两次就回来了。'],
+      ['不慌。', '但接下来悠着点。', '非必要的先放放。'],
+      ['这阵子花得有点松。', '不是大事。', '下次买东西前，先睡一觉再决定。']
+    ],
+    dead: [
+      ['超了。', '没事，谁都有这种月。', '撑过去，下个月重新开始。'],
+      ['钱花完了。', '不是世界末日。', '食堂也挺好吃的，真的。'],
+      ['这期就这样了。', '别自责。', '记住教训比骂自己有用。'],
+      ['我不行了。', '你也撑住。', '下笔钱到了，我们一起重来。']
+    ]
+  },
+  savage: {
+    happy: [
+      ['哟，居然没超。', '太阳打西边出来了。', '还剩 <b>¥{left}</b>，别嘚瑟。'],
+      ['省下来了？', '你是不是忘了记几笔。', '查一下，我赌你漏了。'],
+      ['克制？', '我看是没钱可花吧。', '继续，我盯着。'],
+      ['{streak} 天连续记。', '这份毅力用在学习上早保研了。', '不过也行，继续。']
+    ],
+    plain: [
+      ['就这速度，', '月底刚好够吃土。', '一天 <b>¥{pd}</b>，不多不少，很平庸。'],
+      ['不上不下。', '跟你这人一样。', '要么省狠一点，要么别装。'],
+      ['一天 <b>¥{pd}</b>。', '够活，不够体面。', '想体面就先管住手。'],
+      ['累计 <b>¥{bal}</b>。', '听起来不少？', '等你买完那个目标就知道了。']
+    ],
+    worry: [
+      ['花得比时间快。', '你是觉得生活费会自己长出来？', '剩 {ld} 天，一天 <b>¥{pd}</b>，认命吧。'],
+      ['还剩 <b>¥{pd}</b> 一天。', '恭喜，进入计划经济时代。', '外卖？想都别想。'],
+      ['再点两次外卖，', '你就可以开始喝白开水了。', '我说真的。'],
+      ['你的钱在消失。', '你还在刷手机。', '把购物车清了吧，眼不见心不烦。']
+    ],
+    dead: [
+      ['超了 <b>¥-{left}</b>。', '真棒，又一个月光族上线。', '现在知道月初那顿火锅的代价了？'],
+      ['钱没了。', '剩下的日子，请和食堂和平共处。', '别问我怎么办，问你自己。'],
+      ['超支。', '你不是不会算，是不想算。', '下次发钱第一件事：先转 200 到别的地方。'],
+      ['我不行了。', '晒干了，很难看。', '下个月别让我再看见这个数字。']
+    ]
+  }
+};
+
+const FIRST = {
+  strict: `<b>还没开始记。</b>先记三笔，我才好判断。<span class="adv">别偷懒，记账这事一天一分钟。</span>`,
+  chill:  `<b>还没开始记。</b>先记三笔，我就能看出你花得紧不紧。<span class="adv">不用纠结分类，大概对就行。</span>`,
+  savage: `<b>一笔没记。</b>是打算靠感觉过日子？<span class="adv">记三笔，我给你算算你有多能花。</span>`
+};
+
+let TALK_NONCE = 0;
+
+/* 芽开口。唯一入参是 facts，不读任何全局业务数据 */
+function sproutSay(f){
+  const P = state.persona || 'chill';
+  const mood = (f && f.mood) || 'plain';
+
+  if(!f || f.count === 0) return FIRST[P] || FIRST.chill;
+  if(f.count <= 2){
+    return `<b>${f.count} 笔，样本还太少。</b>再记几笔我才有话说。<span class="adv">今天花了多少？顺手记一下。</span>`;
+  }
+
+  const pool = (TALK[P] && TALK[P][mood]) || TALK.chill[mood];
+  // 同一天同一状态固定说同一句，点了才换：像"今天它说的话"，而不是每次刷新都变
+  const seedStr = new Date().toDateString() + mood + P + TALK_NONCE;
+  let h = 0; for(let k = 0; k < seedStr.length; k++){ h = (h * 31 + seedStr.charCodeAt(k)) | 0; }
+  const pick = pool[Math.abs(h) % pool.length];
+
+  const fill = t => String(t)
+    .replace(/\{left\}/g, money0(Math.abs(f.left || 0)))
+    .replace(/\{pd\}/g, money0(f.perDay || 0))
+    .replace(/\{ld\}/g, f.daysLeft || 0)
+    .replace(/\{bal\}/g, money0(Math.max(f.bal || 0, 0)))
+    .replace(/\{streak\}/g, f.streak || 0);
+
+  /* ddl 挤在一起的时候，钱的事先让让位——这句话只有同时看见两边的芽说不出来 */
+  let adv = fill(pick[2]);
+  if(f.dueToday > 0){
+    adv = f.dueToday === 1
+      ? '今天有个 ddl 到期，先去搞定它，钱的事晚点再说。'
+      : `今天 ${f.dueToday} 个 ddl 到期，这事比你花多少更要紧。`;
+  }else if(f.dueSoon >= 2){
+    adv = `3 天内有 ${f.dueSoon} 个 ddl，这阵子别跟自己较劲了。`;
+  }
+  return `<b>${fill(pick[0])}</b>${fill(pick[1])}<span class="adv">${adv}</span>`;
+}
+
+/* 旧名字保留，现有调用点不用动 */
+function sproutTalk(s){ return sproutSay(s && s.facts ? s.facts : s); }
+
+/* ============ 记账提醒（纯前端，页面开着才生效） ============ */
+const REMIND_LAST = 'faya_remind_last';
+let remindTimer = null;
+
+function todayHasRecord(){
+  const t = today();
+  return (state.records || []).some(r => r.date === t);
+}
+
+function checkRemind(){
+  if(!state.remind) return;
+  const now = new Date();
+  const parts = String(state.remindAt || '21:00').split(':');
+  const target = (parseInt(parts[0], 10) || 0) * 60 + (parseInt(parts[1], 10) || 0);
+  if(now.getHours() * 60 + now.getMinutes() < target) return;   // 还没到点
+  if(todayHasRecord()) return;                                   // 今天已经记过
+  if(localStorage.getItem(REMIND_LAST) === today()) return;      // 今天已经提醒过
+  try{ localStorage.setItem(REMIND_LAST, today()); }catch(e){}
+  fireRemind();
+}
+
+function fireRemind(){
+  let text;
+  try{
+    const s = sproutState();
+    text = sproutSay(Object.assign({}, s.facts, {mood: 'plain'}));
+  }catch(e){
+    text = '<b>今天还没记账。</b><span class="adv">顺手记一笔，别到月底才想起来。</span>';
+  }
+  showRemind(text);
+  if('Notification' in window && Notification.permission === 'granted'){
+    try{
+      const n = new Notification('发芽 · 今天还没记账', {
+        body: '点开记一笔，别等月底才发现。',
+        icon: 'icon-192.png',
+        tag: 'faya-remind'
+      });
+      n.onclick = () => { try{ window.focus(); }catch(e){} openAdd(); n.close(); };
+    }catch(e){}
+  }
+}
+
+function showRemind(html){
+  const t = document.getElementById('toast');
+  if(!t) return;
+  t.innerHTML = html + '<i>点这里记一笔 ›</i>';
+  t.classList.add('on', 'tap');
+  clearTimeout(t._t);
+  t.onclick = () => {
+    t.classList.remove('on', 'tap');
+    t.onclick = null;
+    clearTimeout(t._t);
+    openAdd();
+  };
+  t._t = setTimeout(() => {
+    t.classList.remove('on', 'tap');
+    t.onclick = null;
+  }, 9000);
+}
+
+function startRemind(){
+  clearInterval(remindTimer);
+  remindTimer = setInterval(checkRemind, 30000);   // 每 30 秒看一眼
+  setTimeout(checkRemind, 2500);                    // 打开页面先查一次
+}
+
+/* 要系统通知权限时再问，不在加载时打扰 */
+function askNotify(){
+  if(!('Notification' in window)) return;
+  if(Notification.permission === 'default'){
+    try{ Notification.requestPermission(); }catch(e){}
+  }
+}
+
+/* 累计结余：各期(预算-支出)之和 */
+function totalBalance(){
+  const p = paydayOf();
+  const byKey = {};
+  state.records.forEach(r => {
+    const k = ymd(periodStartOn(new Date(r.date + 'T00:00:00'), p));
+    byKey[k] = (byKey[k] || 0) + r.amount;
+  });
+  const cur = monthInfo().key;
+  if(!(cur in byKey)) byKey[cur] = 0;
+  let bal = 0;
+  const b = state.budget || 2000;
+  Object.keys(byKey).forEach(k => { bal += b - byKey[k]; });
+  return bal;
+}
+
+/* 连续记账天数 */
+function streak(){
+  const days = new Set(state.records.map(r => r.date));
+  let n = 0;
+  const d = new Date();
+  for(let i = 0; i < 400; i++){
+    if(days.has(ymd(d))) n++;
+    else if(i > 0) break;
+    d.setDate(d.getDate() - 1);
+  }
+  return n;
+}
+
+/* 周报：0=本周 1=上周 */
+function weekRange(offset){
+  const now = new Date();
+  const dow = (now.getDay() + 6) % 7;          // 周一 = 0
+  const mon = new Date(now);
+  mon.setDate(now.getDate() - dow - (offset || 0) * 7);
+  const sun = new Date(mon);
+  sun.setDate(mon.getDate() + 6);
+  return {start: ymd(mon), end: ymd(sun), mon, sun};
+}
+function weekRecords(offset){
+  const {start, end} = weekRange(offset);
+  return state.records.filter(r => r.date >= start && r.date <= end);
+}
+
+
+/* ============ 芽的图形 ============ */
+function sproutSVG(s){
+  const {color, tilt, leaf, mood} = s;
+  const blink = mood === 'dead';
+  const eyeY = 0;
+  const mouth = mood === 'happy' ? 'M -7 4 Q 0 10 7 4'
+              : mood === 'plain' ? 'M -6 6 L 6 6'
+              : mood === 'worry' ? 'M -6 8 Q 0 3 6 8'
+              : 'M -6 8 Q 0 2 6 8';
+  const leafRotL = -34 + leaf;
+  const leafRotR = 34 - leaf;
+  return `
+<svg viewBox="0 0 132 200" aria-hidden="true" class="sprout-svg">
+  <g class="sprout-breathe">
+  <ellipse cx="66" cy="188" rx="30" ry="5" fill="#000" opacity=".05"/>
+  <g transform="translate(66,182)">
+    <!-- 花盆 -->
+    <path d="M-27 -22 L-22 0 Q-22 4 -18 4 L18 4 Q22 4 22 0 L27 -22 Z" fill="var(--pot)"/>
+    <rect x="-29" y="-26" width="58" height="7" rx="3.5" fill="var(--pot2)"/>
+    <ellipse cx="0" cy="-23" rx="21" ry="3.4" fill="var(--pot3)" opacity=".55"/>
+    <!-- 芽身：长茎，根部钉死，随风与手指驱动弯曲 -->
+    <g class="buddy-body" transform="translate(0,-23)">
+      <polyline class="stem" points="0,0 0,-32 0,-61 0,-88 0,-113" fill="none"
+                stroke="${color}" stroke-width="6.4" stroke-linecap="round" stroke-linejoin="round"/>
+      <!-- 叶 -->
+      <g class="leaf-l" data-rot="${leafRotL}" transform="translate(0,-61) rotate(${leafRotL})">
+        <path d="M0 0 C -12 -8 -26 -6 -30 6 C -20 14 -6 12 0 0 Z" fill="${color}" opacity=".88"/>
+      </g>
+      <g class="leaf-r" data-rot="${leafRotR}" transform="translate(0,-88) rotate(${leafRotR})">
+        <path d="M0 0 C 12 -8 26 -6 30 6 C 20 14 6 12 0 0 Z" fill="${color}" opacity=".88"/>
+      </g>
+      <!-- 头 -->
+      <g class="head" transform="translate(0,-113)">
+        <circle cx="0" cy="0" r="20" fill="${color}"/>
+        <circle cx="0" cy="0" r="20" fill="#fff" opacity=".12"/>
+        ${mood === 'dead'
+          ? `<path d="M-9 -3 L-4 2 M-4 -3 L-9 2" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>
+             <path d="M4 -3 L9 2 M9 -3 L4 2" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>`
+          : `<g class="eyes-open">
+               <ellipse class="eye" data-bx="-6.5" data-by="${eyeY}" cx="-6.5" cy="${eyeY}" rx="2.5" ry="${blink?1:3.2}" fill="#fff"/>
+               <ellipse class="eye eye-r" data-bx="6.5" data-by="${eyeY}" cx="6.5" cy="${eyeY}" rx="2.5" ry="${blink?1:3.2}" fill="#fff"/>
+             </g>
+             <g class="eyes-bliss" opacity="0">
+               <path d="M-9.5 0 Q-6.5 -3.6 -3.5 0" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/>
+               <path d="M3.5 0 Q6.5 -3.6 9.5 0" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/>
+             </g>`}
+        <path d="${mouth}" stroke="#fff" stroke-width="2.1" stroke-linecap="round" fill="none"
+              transform="translate(0,6)"/>
+        <ellipse cx="-12" cy="4" rx="4" ry="2.6" fill="#fff" opacity=".28"/>
+        <ellipse cx="12" cy="4" rx="4" ry="2.6" fill="#fff" opacity=".28"/>
+      </g>
+    </g>
+  </g>
+  </g>
+</svg>`;
+}
+
+/* ============ 渲染：账本 ============ */
+function viewBook(){
+  const s = sproutState();
+  const mi = s.mi;
+  const list = monthRecords();
+  const shown = list.slice(0, 8);
+  const pctW = Math.min(s.progress * 100, 100);
+  const tickL = Math.min(s.tp * 100, 100);
+  const over = s.left < 0;
+  const barColor = over ? 'var(--red)' : s.dev > 0.22 ? 'var(--gold)' : 'var(--green)';
+
+  return `
+  <div class="top">
+    <div>
+      <h1 class="tappable" id="app-name">${esc(appName())}<svg class="pen" width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M4.5 19.5h4L19 9a2.85 2.85 0 0 0-4-4L4.5 15.5v4Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg></h1>
+      <div class="sub">${mi.label} · ${mi.y} 年 · 还有 ${mi.left} 天</div>
+    </div>
+    <div class="topbtns">
+      <button class="ico" id="btn-theme" aria-label="切换深浅色">${themeIcon()}</button>
+      <button class="ico" id="btn-set" aria-label="设置">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.8"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M18.4 5.6L17 7M7 17l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="sprout">
+    <div class="buddy" id="buddy" data-tilt="${s.tilt || 0}">${sproutSVG(s)}</div>
+    <div class="bubble" id="bubble">${sproutTalk(s)}</div>
+  </div>
+
+  <div class="hero">
+    <div class="lab">${mi.word}还能花</div>
+    <div class="big"><small>¥</small>${money0(Math.abs(s.left))}${over ? ' <span style="font-size:13px;color:var(--red);font-weight:600">超支</span>' : ''}</div>
+    <div class="meta">生活费 <b>¥${money0(s.budget)}</b> · 已花 <b>¥${money0(s.spent)}</b> · ${s.count} 笔</div>
+    <div class="bar">
+      <i style="width:${pctW}%;background:${barColor}"></i>
+      <span class="tick" style="left:${tickL}%"></span>
+    </div>
+    <div class="tips">
+      <span>${over ? '已超支' : (s.mi.left <= 2 ? s.mi.word + '收尾了，还剩 ' + s.mi.left + ' 天' : '每天最多花')} <b>${over || s.mi.left <= 2 ? '' : '¥' + money0(s.perDay)}</b></span>
+      <span>时间过了 ${Math.round(s.tp*100)}%</span>
+    </div>
+    <div class="bal">
+      <span>这期结余 <b>¥${money0(Math.max(s.left, 0))}</b></span>
+      <span>连续记账 <b>${streak()}</b> 天</span>
+    </div>
+  </div>
+
+  <div class="card allbal">
+    <div class="row">
+      <div>
+        <div class="lab2">一共攒下</div>
+        <div class="v"><small>¥</small>${money0(Math.max(totalBalance(), 0))}</div>
+      </div>
+      <div class="tag">${periodCount()} 期</div>
+    </div>
+    <div class="hint">从开始记到现在，每期生活费没用完的钱加在一起。<br>换个手机、清缓存会丢，目标页最下面能导出备份。</div>
+  </div>
+
+  <div class="card">
+    <h3>最近的账 <span>${list.length ? '共 '+list.length+' 笔' : ''}</span></h3>
+    ${shown.length ? shown.map(rowHTML).join('') : '<div class="empty">还没有记录，点右下角的 + 记第一笔</div>'}
+  </div>`;
+}
+
+function rowHTML(r){
+  const c = catMap[r.type] || catMap.other;
+  const d = r.date.slice(5).replace('-', '/');
+  return `<div class="row" data-id="${r.id}">
+    <div class="ic" style="background:${c.c}1A;color:${c.c}">${c.e}</div>
+    <div class="t"><b>${esc(r.note || c.n)}</b><s>${c.n} · ${d}</s></div>
+    <div class="amt">¥${money0(r.amount)}</div>
+  </div>`;
+}
+
+/* ============ 渲染：统计 ============ */
+/* 上期这时候：同期对比才有意义，整期比整期会被天数骗 */
+function periodCompare(){
+  const mi = monthInfo();
+  const p = paydayOf();
+  const curStart = new Date(mi.start + 'T00:00:00');
+  const prevEndD = new Date(curStart.getTime() - 86400000);
+  const prevStartD = periodStartOn(prevEndD, p);
+  const prevStart = ymd(prevStartD);
+  const prevEnd = ymd(prevEndD);
+  const prevDays = Math.round((prevEndD - prevStartD) / 86400000) + 1;
+  const takeN = Math.min(mi.day, prevDays);
+  if(takeN < 5) return null;
+
+  const curCut = ymd(new Date(curStart.getTime() + (takeN - 1) * 86400000));
+  const prevCut = ymd(new Date(prevStartD.getTime() + (takeN - 1) * 86400000));
+  const cur = (state.records || []).filter(r => r.date >= mi.start && r.date <= curCut);
+  const prev = (state.records || []).filter(r => r.date >= prevStart && r.date <= prevCut);
+  if(!prev.length || !cur.length) return null;
+
+  const sum = a => a.reduce((s, r) => s + r.amount, 0);
+  const curSum = sum(cur), prevSum = sum(prev);
+  if(prevSum <= 0) return null;
+
+  const byCat = arr => {
+    const o = {};
+    arr.forEach(r => { o[r.type] = (o[r.type] || 0) + r.amount; });
+    return o;
+  };
+  const C = byCat(cur), P = byCat(prev);
+  const diffs = Object.keys(Object.assign({}, C, P))
+    .map(k => ({k, d: (C[k] || 0) - (P[k] || 0)}))
+    .filter(x => Math.abs(x.d) >= 20)
+    .sort((a, b) => Math.abs(b.d) - Math.abs(a.d))
+    .slice(0, 2);
+
+  return {
+    takeN, curSum, prevSum,
+    diff: curSum - prevSum,
+    rate: Math.round((curSum - prevSum) / prevSum * 100),
+    diffs,
+    prevLabel: prevStart.slice(5).replace('-', '/') + '–' + prevEnd.slice(5).replace('-', '/')
+  };
+}
+
+function compareCardHTML(){
+  const c = periodCompare();
+  if(!c) return '';
+  const up = c.diff > 0;
+  const catName = k => (catMap[k] ? catMap[k].e + ' ' + catMap[k].n : k);
+  return `
+  <div class="card">
+    <h3>上期这时候 <span>${c.prevLabel} 同期</span></h3>
+    <div style="display:flex;align-items:baseline;gap:10px;margin:6px 0 4px">
+      <div style="font-size:15px;color:var(--grey)">这期第 ${c.takeN} 天</div>
+      <div style="font-size:26px;font-weight:650;letter-spacing:-.02em">¥${money0(c.curSum)}</div>
+      <div style="font-size:13.5px;color:${up ? 'var(--red)' : 'var(--green)'};font-weight:600">
+        ${up ? '↑' : '↓'} ¥${money0(Math.abs(c.diff))}${c.rate ? '（' + (up ? '+' : '') + c.rate + '%）' : ''}
+      </div>
+    </div>
+    <div style="font-size:12.5px;color:var(--grey)">上期同期 ¥${money0(c.prevSum)}</div>
+    ${c.diffs.length ? `<div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--line);font-size:13px;line-height:1.9">
+      ${c.diffs.map(x => `<div>${catName(x.k)} <b style="color:${x.d > 0 ? 'var(--red)' : 'var(--green)'}">${x.d > 0 ? '↑' : '↓'} ¥${money0(Math.abs(x.d))}</b></div>`).join('')}
+    </div>` : ''}
+  </div>`;
+}
+
+function viewStats(){
+  const s = sproutState();
+  const list = monthRecords();
+  const mi = s.mi;
+
+  const byCat = CATS.map(c => ({
+    ...c,
+    total: sum(list.filter(r => r.type === c.k)),
+    cnt: list.filter(r => r.type === c.k).length
+  })).filter(c => c.total > 0).sort((a,b) => b.total - a.total);
+
+  const maxCat = byCat[0] ? byCat[0].total : 1;
+
+  // 每日
+  const perDay = Array.from({length: mi.days}, () => 0);
+  const base0 = new Date(mi.start + 'T00:00:00');
+  list.forEach(r => {
+    const d = Math.round((new Date(r.date + 'T00:00:00') - base0) / 86400000) + 1;
+    if(d >= 1 && d <= mi.days) perDay[d-1] += r.amount;
+  });
+  const maxDay = Math.max(...perDay, 1);
+
+  const diag = diagnose(list, s);
+
+  return `
+  <div class="top">
+    <div>
+      <h1>统计</h1>
+      <div class="sub">${mi.label} · 共 ${list.length} 笔</div>
+    </div>
+  </div>
+
+  <div class="hero">
+    <div class="lab">${mi.word}花了</div>
+    <div class="stat-big"><small>¥</small>${money0(s.spent)}</div>
+    <div class="meta">占生活费的 <b>${s.budget ? Math.round(s.spent / s.budget * 100) : 0}%</b> · 日均 <b>¥${money0(s.spent / mi.day)}</b></div>
+  </div>
+
+  ${weekCardHTML()}
+
+  ${compareCardHTML()}
+
+  <div class="card">
+    <h3>花在哪 <span>${byCat.length ? '最大一项 ¥' + money0(byCat[0].total) : ''}</span></h3>
+    ${byCat.length ? byCat.map(c => `
+      <div class="catline">
+        <div class="n">${c.e} ${c.n}</div>
+        <div class="b"><i style="width:${Math.max(c.total / maxCat * 100, 4)}%;background:${c.c}"></i></div>
+        <div class="v">¥${money0(c.total)}</div>
+      </div>`).join('') : `<div class="empty">${mi.word}还没花钱，稀罕</div>`}
+  </div>
+
+  <div class="card">
+    <h3>每一天 <span>最高 ¥${money0(maxDay)}</span></h3>
+    <div class="days">
+      ${perDay.map((v, i) => `<div class="d ${i+1 === mi.day ? 'today' : ''}">
+        <i style="height:${v > 0 ? Math.max(v / maxDay * 88, 3) : 0}px;${v > 0 ? '' : 'opacity:0'}"></i>
+        ${i === 0 || (+dayLabel(mi, i)) % 5 === 0 ? `<s>${dayLabel(mi, i)}</s>` : '<s>&nbsp;</s>'}
+      </div>`).join('')}
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>芽芽的诊断</h3>
+    <div class="diag ${diag.bad ? 'bad' : ''}">${diag.html}</div>
+  </div>`;
+}
+
+function weekCardHTML(){
+  const cur = weekRecords(0);
+  const prev = weekRecords(1);
+  const curSum = sum(cur);
+  const prevSum = sum(prev);
+  const {start, end} = weekRange(0);
+  const diff = curSum - prevSum;
+  const fmt = d => d.slice(5).replace('-', '/');
+  const P = state.persona || 'chill';
+
+  let verdict;
+  if(!cur.length){
+    verdict = P === 'savage' ? '这周一笔没记。你是打算靠感觉活？'
+            : P === 'strict' ? '这周还没记。记账断了，判断就废了。'
+            : '这周还没记账，记了才有小结。';
+  } else if(prevSum === 0){
+    verdict = `这周花了 <b>¥${money0(curSum)}</b>，${cur.length} 笔，上周没数据，先跟自己比。`;
+  } else if(diff > 0){
+    verdict = P === 'savage' ? `比上周多花 <b>¥${money0(diff)}</b>，稳步上升，很棒。`
+            : P === 'strict' ? `比上周多 <b>¥${money0(diff)}</b>，收一收。`
+            : `比上周多花 <b>¥${money0(diff)}</b>，还好，不是很多。`;
+  } else if(diff < 0){
+    verdict = P === 'savage' ? `比上周少 <b>¥${money0(-diff)}</b>，终于有点人样了。`
+            : P === 'strict' ? `比上周少 <b>¥${money0(-diff)}</b>，继续保持。`
+            : `比上周少 <b>¥${money0(-diff)}</b>，挺好的。`;
+  } else {
+    verdict = '和上周一模一样，纹丝不动。';
+  }
+
+  const big = cur.length ? cur.reduce((a, b) => a.amount > b.amount ? a : b) : null;
+  const bigCat = big ? (catMap[big.type] || catMap.other) : null;
+
+  return `<div class="card week">
+    <h3>本周 <span>${fmt(start)} — ${fmt(end)}</span></h3>
+    <div class="wk">
+      <div class="wk-l">
+        <div class="wk-num"><small>¥</small>${money0(curSum)}</div>
+        <div class="wk-sub">${cur.length} 笔${big ? ' · 最大 ' + bigCat.e + ' ¥' + money0(big.amount) : ''}</div>
+      </div>
+      <div class="wk-r">
+        ${prevSum > 0 ? `<span class="${diff > 0 ? 'up' : diff < 0 ? 'down' : ''}">${diff > 0 ? '↑' : diff < 0 ? '↓' : '–'} ¥${money0(Math.abs(diff))}</span><br><s>上周 ¥${money0(prevSum)}</s>` : '<s>上周没有记录</s>'}
+      </div>
+    </div>
+    <div class="wk-verdict">${verdict}</div>
+  </div>`;
+}
+
+function diagnose(list, s){
+  if(!list.length) return {bad:false, html:'还没数据，记几笔我再帮你看。'};
+  const mi = s.mi;
+  const byCat = CATS.map(c => ({...c, total: sum(list.filter(r => r.type === c.k))}))
+                    .filter(c => c.total > 0).sort((a,b) => b.total - a.total);
+  const top = byCat[0];
+  const pct = Math.round(top.total / s.spent * 100);
+
+  // 外卖特别提醒
+  const take = sum(list.filter(r => r.type === 'take'));
+  const takeN = list.filter(r => r.type === 'take').length;
+  if(take > 0 && take / s.spent > 0.25 && takeN >= 3){
+    const save = Math.round(take * 0.4);
+    return {bad:true, html:`<b>外卖 ¥${money0(take)}，${takeN} 次，占了${mi.word}的 ${Math.round(take/s.spent*100)}%。</b><br>一周少点一次，${mi.word}能省下 <b>¥${money0(save)}</b>——够你买两本专业书，或者存进目标里。`};
+  }
+  if(s.dev > 0.22){
+    const daysLeft = mi.left;
+    const need = s.left / daysLeft;
+    return {bad:true, html:`<b>花钱比时间快 ${Math.round(s.dev*100)} 个百分点。</b><br>剩 ${daysLeft} 天，每天只能花 <b>¥${money0(need)}</b>。先把非必需的停两周，撑到下个到账日会轻松很多。`};
+  }
+  if(top.total > 300 && pct >= 35){
+    return {bad:false, html:`<b>「${top.n}」是你最大的开销，¥${money0(top.total)}，占 ${pct}%。</b><br>不一定要省，但心里得有数。想存钱的话，从这里切最有效。`};
+  }
+  if(s.dev < -0.08){
+    const tail = mi.left <= 3
+      ? `${mi.word}能剩 <b>¥${money0(s.left)}</b>，就在眼前了，挪进目标里，别留到下期当零花。`
+      : `按现在节奏，到账前能剩 <b>¥${money0(s.left)}</b>。要不要把一部分放进目标里，别留着被自己花掉。`;
+    return {bad:false, html:`<b>你花得比时间慢，这是好事。</b><br>${tail}`};
+  }
+  return {bad:false, html:`<b>各项比较均衡，没什么异常。</b><br>最大一项是「${top.n}」¥${money0(top.total)}（${pct}%），保持这个结构就行。`};
+}
+
+/* ============ 渲染：目标 ============ */
+function viewGoal(){
+  const s = sproutState();
+  const goal = state.goalAmount || 0;
+  const saved = Math.max(s.left, 0);
+  const pct = goal > 0 ? Math.min(saved / goal * 100, 100) : 0;
+  const mi = s.mi;
+  const reach = s.left > 0 ? Math.ceil(goal / s.left) : 0;
+  const C = 2 * Math.PI * 62;
+
+  return `
+  <div class="top">
+    <div>
+      <h1>目标</h1>
+      <div class="sub">${state.goalName ? esc(state.goalName) : '还没设目标'}</div>
+    </div>
+  </div>
+
+  <div class="card goal-wrap">
+    <div class="ring">
+      <svg width="150" height="150" viewBox="0 0 150 150">
+        <circle cx="75" cy="75" r="62" stroke="var(--ring-bg)" stroke-width="11" fill="none"/>
+        <circle cx="75" cy="75" r="62" stroke="var(--green)" stroke-width="11" fill="none"
+          stroke-linecap="round" stroke-dasharray="${C}"
+          stroke-dashoffset="${C - C * pct / 100}"/>
+      </svg>
+      <div class="pct">${goal > 0 ? Math.round(pct) + '%' : '—'}</div>
+    </div>
+    ${goal > 0
+      ? `<div style="font-size:14px;color:var(--ink2)">${mi.word}能剩下 <b style="color:var(--ink);font-weight:650">¥${money0(saved)}</b> / 目标 ¥${money0(goal)}</div>
+         <div style="font-size:12.5px;color:var(--grey);margin-top:6px">${pct >= 100 ? '够了，可以考虑买了' : reach > 0 ? '按现在的节奏，还要 ' + reach + ' 个月' : '先控制支出才有可能'}</div>`
+      : `<div style="font-size:14px;color:var(--ink2)">设一个想买的东西，<br>芽芽帮你算要攒多久</div>`}
+  </div>
+
+  <div class="card">
+    <div class="row-btn" id="set-persona">
+      <div>芽芽的人格</div>
+      <div class="r">${PERSONAS[state.persona || 'chill'].emo} ${PERSONAS[state.persona || 'chill'].name} <span style="color:var(--arrow)">›</span></div>
+    </div>
+    <div class="row-btn" id="set-goal">
+      <div>存钱目标</div>
+      <div class="r">${state.goalName ? esc(state.goalName) + ' ¥' + money0(state.goalAmount) : '未设置'} <span style="color:var(--arrow)">›</span></div>
+    </div>
+    <div class="row-btn" id="set-budget">
+      <div>每月生活费</div>
+      <div class="r">¥${money0(state.budget)} <span style="color:var(--arrow)">›</span></div>
+    </div>
+    <div class="row-btn" id="set-payday">
+      <div>生活费到账日</div>
+      <div class="r">每月 ${paydayOf()} 号 <span style="color:var(--arrow)">›</span></div>
+    </div>
+    <div class="row-btn" id="do-export">
+      <div>导出备份</div>
+      <div class="r">存成文件 <span style="color:var(--arrow)">›</span></div>
+    </div>
+    <div class="row-btn" id="do-import">
+      <div>导入备份</div>
+      <div class="r">从文件恢复 <span style="color:var(--arrow)">›</span></div>
+    </div>
+  </div>
+
+  <div style="text-align:center;font-size:11.5px;color:var(--faint2);padding:6px 0 20px">
+    数据只存在这台设备上 · 共 ${state.records.length} 笔
+  </div>`;
+}
+
+/* ============ 主渲染 ============ */
+/* ============ ddl 模块 ============ */
+const DDL_KINDS = {hw:'作业', paper:'论文', exam:'考试', other:'其他'};
+
+function ddlDays(it){
+  if(!it || !it.due) return null;
+  const due = new Date(it.due + 'T00:00:00');
+  if(isNaN(due)) return null;
+  const now = new Date(); now.setHours(0,0,0,0);
+  return Math.round((due - now) / 86400000);
+}
+
+function ddlSorted(){
+  return (state.ddls || []).slice().sort((a,b) => {
+    if(!!a.done !== !!b.done) return a.done ? 1 : -1;
+    return String(a.due || '9999').localeCompare(String(b.due || '9999'));
+  });
+}
+
+/* 这个模块存在的理由：赶 ddl 的日子 vs 平时的日均花费 */
+function ddlSpendCompare(){
+  const recs = state.records || [];
+  const dues = (state.ddls || []).filter(x => !x.done && x.due).map(x => x.due);
+  if(recs.length < 6 || !dues.length) return null;
+
+  const rush = new Set();
+  dues.forEach(d => {
+    const base = new Date(d + 'T00:00:00');
+    if(isNaN(base)) return;
+    for(let k = 0; k < 3; k++){
+      const t = new Date(base); t.setDate(t.getDate() - k);
+      rush.add(ymd(t));
+    }
+  });
+
+  const byDay = {};
+  recs.forEach(r => {
+    if(typeof r.date !== 'string') return;
+    byDay[r.date] = (byDay[r.date] || 0) + r.amount;
+  });
+
+  let a = 0, na = 0, b = 0, nb = 0;
+  Object.keys(byDay).forEach(d => {
+    if(rush.has(d)){ a += byDay[d]; na++; } else { b += byDay[d]; nb++; }
+  });
+  if(na < 2 || nb < 3) return null;
+
+  const avgRush = a / na, avgNorm = b / nb;
+  if(!(avgNorm > 0)) return null;
+  const ratio = avgRush / avgNorm;
+  if(ratio < 1.25 && ratio > 0.8) return null;    // 差别不明显就不说，别硬凑
+  return {avgRush, avgNorm, ratio: Math.round(ratio * 100) / 100};
+}
+
+function viewDdl(){
+  const list = ddlSorted();
+  const doing = list.filter(x => !x.done);
+  const done = list.filter(x => x.done);
+  const soon = doing.filter(x => { const d = ddlDays(x); return d !== null && d >= 0 && d <= 3; });
+  const over = doing.filter(x => { const d = ddlDays(x); return d !== null && d < 0; });
+  const cmp = ddlSpendCompare();
+
+  const row = it => {
+    const d = ddlDays(it);
+    let tag = '', cls = '';
+    if(it.done){ tag = '✓'; cls = 'done'; }
+    else if(d === null){ tag = '无日期'; }
+    else if(d < 0){ tag = `过了 ${-d} 天`; cls = 'over'; }
+    else if(d === 0){ tag = '今天'; cls = 'today'; }
+    else if(d <= 3){ tag = `${d} 天后`; cls = 'soon'; }
+    else { tag = `${d} 天后`; }
+    const kindTxt = DDL_KINDS[it.kind] || '其他';
+    const dateTxt = it.due ? it.due.slice(5).replace('-', '/') : '—';
+    return `<div class="ddl-row ${cls}" data-id="${it.id}">
+      <button class="ddl-check ${it.done ? 'on' : ''}" data-id="${it.id}">${it.done ? '✓' : ''}</button>
+      <div class="ddl-main">
+        <div class="ddl-t">${esc(it.title)}</div>
+        <div class="ddl-s">${kindTxt} · ${dateTxt}</div>
+      </div>
+      <div class="ddl-tag ${cls}">${tag}</div>
+    </div>`;
+  };
+
+  return `
+  <div class="top">
+    <h1>ddl</h1>
+    <div class="sub">${doing.length} 件没做完${soon.length ? ' · ' + soon.length + ' 件快到了' : ''}</div>
+  </div>
+
+  ${over.length ? `<div class="card" style="border-left:3px solid var(--red)">
+    <div class="lab">已经过期</div>
+    <div style="font-size:13px;color:var(--grey);margin-top:6px;line-height:1.65">${over.length} 件过期没勾。做完就勾掉，不打算做了就删掉——挂着只会让你看见就烦。</div>
+  </div>` : ''}
+
+  ${cmp ? `<div class="card">
+    <div class="lab">芽芽发现的</div>
+    <div style="font-size:14.5px;line-height:1.75;margin-top:8px">
+      赶 ddl 的那几天，你每天花 <b>¥${money0(cmp.avgRush)}</b>；平时 <b>¥${money0(cmp.avgNorm)}</b>。
+      ${cmp.ratio > 1
+        ? `赶工期比平时高 <b>${Math.round((cmp.ratio - 1) * 100)}%</b>。`
+        : `赶工期反而少了 <b>${Math.round((1 - cmp.ratio) * 100)}%</b>。`}
+    </div>
+  </div>` : ''}
+
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:2px">
+      <div class="lab" style="margin:0">没做完</div>
+      <button class="mini" id="ddl-add">+ 加一条</button>
+    </div>
+    ${doing.length ? doing.map(row).join('') : `<div class="empty">还没有 ddl。<br>加一条，芽芽就能看见你什么时候最忙。</div>`}
+  </div>
+
+  ${done.length ? `<div class="card">
+    <div class="lab">做完了 · ${done.length}</div>
+    ${done.slice(0, 10).map(row).join('')}
+  </div>` : ''}
+  `;
+}
+
+function toggleDdl(id){
+  const it = state.ddls.find(x => x.id === id);
+  if(!it) return;
+  it.done = !it.done;
+  save(); render();
+  toast(it.done ? '勾掉了' : '又放回来了');
+}
+
+function openDdlForm(id){
+  const old = id ? state.ddls.find(x => x.id === id) : null;
+  const kind0 = old ? old.kind : 'hw';
+  openSheet(`
+    <h2>${old ? '改一个 ddl' : '加一个 ddl'}</h2>
+    <div class="field"><input id="dt" placeholder="要做什么（如 高数作业）" maxlength="30" value="${old ? esc(old.title) : ''}"></div>
+    <div class="field">
+      <input id="dd" type="date" value="${old ? old.due : ymd(new Date())}" style="flex:0 0 auto;width:auto">
+      <span style="font-size:13px;color:var(--grey);margin-left:10px">截止</span>
+    </div>
+    <div class="cats" id="dk" style="grid-template-columns:repeat(4,1fr)">
+      ${Object.entries(DDL_KINDS).map(([k,v]) => `<button class="cat ${k === kind0 ? 'on' : ''}" data-k="${k}"><span>${v}</span></button>`).join('')}
+    </div>
+    <button class="btn" id="ok">${old ? '改好' : '加上'}</button>
+    ${old ? '<button class="btn ghost" id="ddel">删掉</button>' : ''}
+  `);
+  let kind = kind0;
+  document.querySelectorAll('#dk .cat').forEach(b => {
+    b.onclick = () => {
+      document.querySelectorAll('#dk .cat').forEach(x => x.classList.remove('on'));
+      b.classList.add('on');
+      kind = b.dataset.k;
+    };
+  });
+  document.getElementById('ok').onclick = () => {
+    const title = document.getElementById('dt').value.trim();
+    if(!title) return toast('写一下要做什么');
+    const due = document.getElementById('dd').value || '';
+    if(old){
+      old.title = title; old.due = due; old.kind = kind;
+      save(); closeSheet(); render(); toast('改好了');
+    }else{
+      state.ddls.push({id: uid(), title, due, kind, done: false});
+      save(); closeSheet(); render(); toast('加上了');
+    }
+  };
+  if(old){
+    document.getElementById('ddel').onclick = () => {
+      if(!confirm('删掉这个 ddl？')) return;
+      state.ddls = state.ddls.filter(x => x.id !== old.id);
+      save(); closeSheet(); render(); toast('删掉了');
+    };
+  }
+}
+
+/* 让芽芽活一点：点一下会缩，按住会摇，松手有回弹 */
+function flashBubble(bubble, html, ms){
+  if(!bubble) return;
+  if(!bubble._orig) bubble._orig = bubble.innerHTML;
+  bubble.innerHTML = html;
+  bubble.animate([{opacity:.55, transform:'translateY(3px)'},{opacity:1, transform:'none'}], {duration:180});
+  clearTimeout(bubble._ft);
+  bubble._ft = setTimeout(() => {
+    if(bubble._orig){ bubble.innerHTML = bubble._orig; bubble._orig = null; }
+  }, ms || 1900);
+}
+
+/* 芽是一根插在盆里的软杆：盆口那截是硬的，越往上越软；手碰到哪一节就拽哪一节，上下被牵连着弯 */
+const BONE_N = 6;            /* 节点数（0 = 盆口） */
+const BONE_SEG = 22.6;       /* 每段长，5 段 → 113 */
+const BONE_MAX = 52;         /* 整根最大偏角 */
+const bone = { p: [], q: [], last: 0 };
+let boneRAF = null;
+
+/* 手的状态，由 bindBuddy 写入；grab < 0 表示没抓到身体，soft 表示只在邻近吸引 */
+const touch = { active: false, x: 0, y: 0, grab: -1, soft: false };
+
+/* 风：三个不成整数比的低频叠加，永远不会精确重复 */
+function windAt(ms){
+  const t = ms * 0.001;
+  return Math.sin(t * 1.15) * 1.0
+       + Math.sin(t * 2.10 + 1.9) * 0.48
+       + Math.sin(t * 3.70 + 4.1) * 0.20;
+}
+const WIND_W = [0, 0.20, 0.48, 0.72, 0.90, 1.0];
+const WIND_AMP = 0.19;
+
+function boneInit(){
+  bone.p = [];
+  bone.q = [];
+  for(let i = 0; i < BONE_N; i++){
+    const y = -BONE_SEG * i;
+    bone.p.push({ x: 0, y: y });
+    bone.q.push({ x: 0, y: y });
+  }
+}
+
+function paintBone(){
+  const el = document.querySelector('.buddy-body');
+  if(!el) return;
+  const P = bone.p, Q = bone.q;
+  const stem = el.querySelector('.stem');
+  if(stem) stem.setAttribute('points', P.map(p => p.x.toFixed(1) + ',' + p.y.toFixed(1)).join(' '));
+
+  /* 头挂在最后一个节点，倾角取末段切线 */
+  const hd = el.querySelector('.head');
+  if(hd){
+    const hx = P[BONE_N - 1].x - P[BONE_N - 2].x;
+    const hy = P[BONE_N - 1].y - P[BONE_N - 2].y;
+    const ha = Math.atan2(hx, -hy) * 180 / Math.PI;
+    hd.setAttribute('transform',
+      `translate(${P[BONE_N - 1].x.toFixed(1)},${P[BONE_N - 1].y.toFixed(1)}) rotate(${(ha * 0.42).toFixed(1)})`);
+  }
+
+  /* 叶子上仰，位置取「上一帧」的对应节点 —— 滞后半拍才像被带着动 */
+  const leaf = (sel, idx, extra) => {
+    const g = el.querySelector(sel);
+    if(!g) return;
+    const x = Q[idx].x, y = Q[idx].y + (extra || 0);
+    const tx = Q[idx].x - Q[idx - 1].x, ty = Q[idx].y - Q[idx - 1].y;
+    const a = Math.atan2(tx, -ty) * 180 / Math.PI;
+    g.setAttribute('transform', `translate(${x.toFixed(1)},${y.toFixed(1)}) rotate(${(+g.dataset.rot + a * 0.4).toFixed(1)})`);
+  };
+  leaf('.leaf-l', 3, 0);
+  leaf('.leaf-r', 4, -6);
+}
+
+function boneLoop(now){
+  if(!document.querySelector('.buddy-body')){ boneRAF = null; return; }
+  boneRAF = requestAnimationFrame(boneLoop);
+  if(document.hidden) return;
+  let dt = (now - bone.last) / 1000;
+  bone.last = now;
+  if(!(dt > 0)) return;
+  dt = Math.min(0.05, dt);
+
+  const P = bone.p, Q = bone.q;
+
+  /* 1. Verlet 积分：上一帧的位置差就是速度 */
+  for(let i = 1; i < BONE_N; i++){
+    const vx = (P[i].x - Q[i].x) * 0.94;
+    const vy = (P[i].y - Q[i].y) * 0.94;
+    Q[i].x = P[i].x;
+    Q[i].y = P[i].y;
+    P[i].x += vx;
+    P[i].y += vy;
+  }
+
+  /* 2. 风：推一把，同时有个把它拉回竖直的力，两者相抵就停在某个角度 */
+  for(let i = 2; i < BONE_N; i++){
+    const w = windAt(now - i * 260) * WIND_W[i] * WIND_AMP;
+    P[i].x += w * (dt * 60);
+    P[i].x += (0 - P[i].x) * 0.005;
+  }
+
+  /* 3. 手指：把被抓的那一节按在手指上；超出可及范围就先按链长夹一下，免得被拉断 */
+  let gx = 0, gy = 0, hasGrab = false;
+  if(touch.active && touch.grab >= 1 && touch.grab < BONE_N){
+    gx = touch.x; gy = touch.y;
+    const reach = BONE_SEG * touch.grab * 1.03;
+    const d = Math.hypot(gx, gy);
+    if(d > reach){ gx *= reach / d; gy *= reach / d; }
+    hasGrab = true;
+    P[touch.grab].x = gx;
+    P[touch.grab].y = gy;
+  }
+
+  /* 4. 邻近吸引：没碰到身体但手指在头顶附近时，头被轻轻引过去 */
+  if(touch.active && touch.soft && !hasGrab){
+    const h = P[BONE_N - 1];
+    h.x += (touch.x - h.x) * 0.055;
+    h.y += (touch.y - h.y) * 0.055;
+  }
+
+  /* 5. 距离约束：只推上面的点，下面不动 —— 力从根往上传，根自然就硬。
+        每轮末尾都把被抓节点按回手指位置，否则约束会把手劲抵消掉 */
+  for(let it = 0; it < 8; it++){
+    for(let i = 1; i < BONE_N; i++){
+      const dx = P[i].x - P[i - 1].x;
+      const dy = P[i].y - P[i - 1].y;
+      const d = Math.hypot(dx, dy) || 0.001;
+      const k = (d - BONE_SEG) / d;
+      /* 上下都让一步：越靠下让得越少，所以根附近几乎是硬的 */
+      P[i].x -= dx * k * 0.38;     P[i].y -= dy * k * 0.38;
+      P[i - 1].x += dx * k * 0.62; P[i - 1].y += dy * k * 0.62;
+    }
+    P[0].x = 0; P[0].y = 0;
+    P[1].x = Math.max(-2.5, Math.min(2.5, P[1].x));
+    P[1].y = -BONE_SEG;
+    if(hasGrab){ P[touch.grab].x = gx; P[touch.grab].y = gy; }
+  }
+
+  /* 5.5 弯曲刚度：每段都想保持上一段的方向，这样整根是一条弧、不会打结或回勾 */
+  for(let i = 2; i < BONE_N; i++){
+    const vx = P[i - 1].x - P[i - 2].x;
+    const vy = P[i - 1].y - P[i - 2].y;
+    const d = Math.hypot(vx, vy) || 1;
+    P[i].x += (P[i - 1].x + vx / d * BONE_SEG - P[i].x) * 0.22;
+    P[i].y += (P[i - 1].y + vy / d * BONE_SEG - P[i].y) * 0.22;
+  }
+
+  /* 6. 根钉死 + 第二节横向夹紧：盆口那截永远是竖直的（几何保证，不靠调参） */
+  P[0].x = 0; P[0].y = 0;
+  P[1].x = Math.max(-2.5, Math.min(2.5, P[1].x));
+  P[1].y = -BONE_SEG;
+
+  /* 7. 整根最大偏角：到头就压回去，做出「有根筋、拉不动」 */
+  const top = P[BONE_N - 1];
+  const ang = Math.atan2(top.x, -top.y) * 180 / Math.PI;
+  if(Math.abs(ang) > BONE_MAX){
+    const s = BONE_MAX / Math.abs(ang);
+    for(let i = 2; i < BONE_N; i++) P[i].x *= s;
+  }
+
+  paintBone();
+}
+
+function boneStart(){
+  if(boneRAF) return;
+  bone.last = performance.now();
+  boneRAF = requestAnimationFrame(boneLoop);
+}
+
+function boneKick(){ boneStart(); }
+
+function boneReset(){
+  boneInit();
+  touch.active = false; touch.grab = -1; touch.soft = false;
+  paintBone();
+  boneStart();
+}
+
+function bindBuddy(el, bubble){
+  const svg = el.querySelector('.sprout-svg');
+  if(!svg) return;
+  boneReset();
+
+  let dragging = false, downAt = 0, moved = false, lastX = 0, lastY = 0;
+  let holdTimer = null, rootPt = null, eyeHome = null;
+  let petAt = 0, petDone = false;
+  let taps = [], lastTapAt = 0;
+
+  /* 把页面坐标换成相对盆口的坐标 */
+  function toLocal(cx, cy){
+    return { x: cx - rootPt.x, y: cy - rootPt.y };
+  }
+
+  /* 找离手指最近的那个节点；够不着就返回 -1 */
+  function nearest(lx, ly){
+    let best = -1, bestD = 26;
+    for(let i = 1; i < BONE_N; i++){
+      const d = Math.hypot(bone.p[i].x - lx, bone.p[i].y - ly);
+      if(d < bestD){ bestD = d; best = i; }
+    }
+    return best;
+  }
+
+  /* 眼睛跟着手指：最多偏 1.4px，多了就像在瞪人 */
+  function eyeLook(cx, cy){
+    const hd = el.querySelector('.head');
+    const eyes = el.querySelectorAll('.eyes-open .eye');
+    if(!hd || !eyes.length) return;
+    const hr = hd.getBoundingClientRect();
+    const hx = hr.left + hr.width / 2, hy = hr.top + hr.height / 2;
+    const dx = cx - hx, dy = cy - hy;
+    const d = Math.hypot(dx, dy) || 1;
+    const k = Math.min(1, d / 90) * 1.4;
+    const ox = dx / d * k, oy = dy / d * k;
+    eyes.forEach(e => {
+      const bx = +e.dataset.bx, by = +e.dataset.by;
+      e.setAttribute('cx', (bx + ox).toFixed(2));
+      e.setAttribute('cy', (by + oy).toFixed(2));
+    });
+  }
+
+  function eyeRest(){
+    el.querySelectorAll('.eyes-open .eye').forEach(e => {
+      e.setAttribute('cx', e.dataset.bx);
+      e.setAttribute('cy', e.dataset.by);
+    });
+  }
+
+  const down = e => {
+    if(e.pointerType === 'mouse' && e.button !== 0) return;
+    e.preventDefault();
+    dragging = true; moved = false; downAt = Date.now();
+    lastX = e.clientX; lastY = e.clientY;
+
+    const r = svg.getBoundingClientRect();
+    /* 盆口位置 = svg 左边 + 46（花盆中心），y 顶 + 159（花盆顶沿） */
+    rootPt = { x: r.left + r.width * (66 / 132), y: r.top + r.height * (159 / 200) };
+
+    const L = toLocal(e.clientX, e.clientY);
+    const hit = nearest(L.x, L.y);
+    touch.active = true;
+    touch.x = L.x; touch.y = L.y;
+    touch.grab = hit;
+    /* 没碰到身体，但落在头顶 55px 内 → 软吸引 */
+    const top = bone.p[BONE_N - 1];
+    touch.soft = hit < 0 && Math.hypot(top.x - L.x, top.y - L.y) < 55;
+
+    el.classList.add('grab');
+    try{ el.setPointerCapture(e.pointerId); }catch(_){}
+
+    /* 按在头上不动 400ms → 眯眼 */
+    const headHit = Math.hypot(top.x - L.x, top.y - L.y) < 26;
+    petDone = false;
+    clearTimeout(holdTimer);
+    if(headHit){
+      holdTimer = setTimeout(() => {
+        if(!dragging || moved) return;
+        petDone = true;
+        el.classList.add('pet');
+        flashBubble(bubble, '<b>唔…</b>', 2400);
+      }, 400);
+    } else {
+      holdTimer = setTimeout(() => {
+        if(dragging && !moved) flashBubble(bubble, '<b>别拽…</b>我还没长牢。', 2000);
+      }, 340);
+    }
+  };
+
+  const move = e => {
+    if(!dragging){ eyeLook(e.clientX, e.clientY); return; }
+    e.preventDefault();
+    if(Math.hypot(e.clientX - lastX, e.clientY - lastY) > 4) moved = true;
+    if(moved && !petDone) clearTimeout(holdTimer);
+
+    const L = toLocal(e.clientX, e.clientY);
+    touch.x = L.x; touch.y = L.y;
+    if(touch.grab < 0 && touch.soft){
+      const top = bone.p[BONE_N - 1];
+      touch.soft = Math.hypot(top.x - L.x, top.y - L.y) < 90;
+    } else if(touch.grab >= 0){
+      /* 抓住之后如果手指跑远了，换最近的那个节点，手感更跟手 */
+      const n = nearest(L.x, L.y);
+      if(n > 0) touch.grab = n;
+    }
+    eyeLook(e.clientX, e.clientY);
+  };
+
+  const up = e => {
+    if(!dragging){
+      if(petDone){ el.classList.remove('pet'); petDone = false; }
+      return;
+    }
+    clearTimeout(holdTimer);
+    dragging = false;
+    touch.active = false;
+    touch.grab = -1;
+    touch.soft = false;
+    el.classList.remove('grab');
+    try{ el.releasePointerCapture(e.pointerId); }catch(_){}
+    rootPt = null;
+
+    const quick = Date.now() - downAt < 520;
+
+    if(petDone || (el.classList.contains('pet') && !moved && Date.now() - downAt > 400)){
+      /* 摸够了才松手 */
+      if(Date.now() - downAt > 2000) flashBubble(bubble, '<b>好了好了</b>别摸了。', 1600);
+      setTimeout(() => { el.classList.remove('pet'); petDone = false; }, 520);
+      return;
+    }
+
+    if(!moved && quick){
+      /* 戳一下：十秒内第四次开始嫌烦 */
+      const now = Date.now();
+      taps = taps.filter(t => now - t < 10000);
+      taps.push(now);
+      el.classList.add('tap');
+      setTimeout(() => el.classList.remove('tap'), 360);
+      if(taps.length >= 6){
+        flashBubble(bubble, '<b>再戳我就枯给你看。</b>', 1800);
+      } else if(taps.length >= 4){
+        flashBubble(bubble, '<b>干嘛。</b>', 1400);
+      } else {
+        TALK_NONCE++;
+        if(bubble){
+          bubble._orig = null;
+          bubble.innerHTML = sproutTalk(sproutState());
+          bubble.animate([{opacity:.4, transform:'translateY(4px)'},{opacity:1, transform:'none'}], {duration:220});
+        }
+      }
+    }
+  };
+
+  el.addEventListener('pointerdown', down, { passive: false });
+  el.addEventListener('pointermove', move, { passive: false });
+  el.addEventListener('pointerup', up);
+  el.addEventListener('pointercancel', up);
+  el.addEventListener('pointerleave', e => {
+    if(!dragging){ eyeRest(); return; }
+  });
+}
+
+function render(){
+  const app = document.getElementById('app');
+  if(tab === 'book') app.innerHTML = viewBook();
+  else if(tab === 'stats') app.innerHTML = viewStats();
+  else if(tab === 'ddl') app.innerHTML = viewDdl();
+  else app.innerHTML = viewGoal();
+
+  document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.v === tab));
+
+  const bubble = document.getElementById('bubble');
+  if(bubble) bubble.onclick = () => {
+    TALK_NONCE++;
+    bubble._orig = null;
+    const s = sproutState();
+    bubble.innerHTML = sproutTalk(s);
+    bubble.animate([{opacity:.4, transform:'translateY(4px)'},{opacity:1, transform:'none'}], {duration:220});
+  };
+  const buddy = document.getElementById('buddy');
+  if(buddy) bindBuddy(buddy, bubble);
+
+  document.querySelectorAll('.row[data-id]').forEach(el => {
+    el.onclick = () => openDetail(el.dataset.id);
+  });
+  const bs = document.getElementById('btn-set');
+  if(bs) bs.onclick = openSettings;
+  const an = document.getElementById('app-name');
+  if(an) an.onclick = openNameForm;
+  const bt = document.getElementById('btn-theme');
+  if(bt) bt.onclick = () => {
+    const next = themeResolved() === 'night' ? 'day' : 'night';
+    state.theme = next; save(); applyTheme(); render();
+    toast(next === 'night' ? '切到夜间' : '切回日间');
+  };
+  const sg = document.getElementById('set-goal');
+  if(sg) sg.onclick = openGoalForm;
+  const sp = document.getElementById('set-persona');
+  if(sp) sp.onclick = openPersonaForm;
+  const sb = document.getElementById('set-budget');
+  if(sb) sb.onclick = openBudgetForm;
+  const spd = document.getElementById('set-payday');
+  if(spd) spd.onclick = openPaydayForm;
+  const ddlAdd = document.getElementById('ddl-add');
+  if(ddlAdd) ddlAdd.onclick = () => openDdlForm();
+  document.querySelectorAll('.ddl-row[data-id]').forEach(el => {
+    el.onclick = () => openDdlForm(el.dataset.id);
+  });
+  document.querySelectorAll('.ddl-check[data-id]').forEach(el => {
+    el.onclick = ev => { ev.stopPropagation(); toggleDdl(el.dataset.id); };
+  });
+  const ex = document.getElementById('do-export');
+  if(ex) ex.onclick = doExport;
+  const im = document.getElementById('do-import');
+  if(im) im.onclick = doImport;
+}
+
+/* ============ 弹层 ============ */
+const veil = document.getElementById('veil');
+const sheet = document.getElementById('sheet');
+
+function openSheet(html){
+  sheet.innerHTML = `<div class="grab"></div>` + html;
+  veil.classList.add('on');
+  sheet.classList.add('on');
+}
+function closeSheet(){
+  veil.classList.remove('on');
+  sheet.classList.remove('on');
+}
+veil.onclick = closeSheet;
+
+function toast(msg, ms){
+  const t = document.getElementById('toast');
+  t.classList.remove('tap');
+  t.onclick = null;
+  t.textContent = msg;
+  t.classList.add('on');
+  clearTimeout(t._t);
+  t._t = setTimeout(() => t.classList.remove('on'), ms || 1800);
+}
+
+/* 记一笔 */
+function openAdd(editId){
+  const now = new Date();
+  const old = editId ? state.records.find(x => x.id === editId) : null;
+  draft = old
+    ? {amount: String(old.amount), type: old.type, note: old.note || '', date: old.date}
+    : {amount:'', type:'meal', note:'', date: ymd(now)};
+  const shownDate = old
+    ? old.date.slice(5).replace('-', '/')
+    : `${now.getMonth()+1}月${now.getDate()}日`;
+  openSheet(`
+    <h2>${old ? '改一笔' : '记一笔'} <em>${shownDate}</em></h2>
+    <div class="money">
+      <span>¥</span>
+      <input id="amt" type="number" inputmode="decimal" placeholder="0" autocomplete="off" value="${old ? esc(draft.amount) : ''}">
+    </div>
+    <div class="cats" id="cats">
+      ${CATS.map(x => `<button class="cat ${x.k === draft.type ? 'on' : ''}" data-k="${x.k}">
+        <i>${x.e}</i><span>${x.n}</span></button>`).join('')}
+    </div>
+    <div class="field">
+      <input id="note" placeholder="买了什么（可不填）" maxlength="24" value="${old ? esc(draft.note) : ''}">
+    </div>
+    <div class="field">
+      <input id="date" type="date" value="${draft.date}" style="flex:0 0 auto;width:auto">
+    </div>
+    <button class="btn" id="save"${old ? '' : ' disabled'}>${old ? '改好' : '记下'}</button>
+    ${old ? '<button class="btn ghost" id="del2">删掉这一笔</button>' : ''}
+  `);
+  const amt = document.getElementById('amt');
+  amt.focus();
+  amt.oninput = () => {
+    draft.amount = amt.value;
+    document.getElementById('save').disabled = !(parseFloat(amt.value) > 0);
+  };
+  document.querySelectorAll('#cats .cat').forEach(b => {
+    b.onclick = () => {
+      document.querySelectorAll('#cats .cat').forEach(x => x.classList.remove('on'));
+      b.classList.add('on');
+      draft.type = b.dataset.k;
+    };
+  });
+  document.getElementById('note').oninput = e => draft.note = e.target.value;
+  document.getElementById('date').onchange = e => draft.date = e.target.value;
+  document.getElementById('save').onclick = () => {
+    const v = parseFloat(draft.amount);
+    if(!(v > 0)) return;
+    if(old){
+      old.amount = Math.round(v * 100) / 100;
+      old.type = draft.type;
+      old.note = (draft.note || '').trim();
+      old.date = draft.date;
+      save(); closeSheet(); render(); toast('改好了');
+    }else{
+      state.records.push({
+        id: uid(), amount: Math.round(v * 100) / 100,
+        type: draft.type, note: (draft.note || '').trim(),
+        date: draft.date, ts: Date.now()
+      });
+      save(); closeSheet(); render(); toast('记下了');
+    }
+  };
+  if(old){
+    document.getElementById('del2').onclick = () => {
+      if(!confirm('确定删掉这一笔？')) return;
+      state.records = state.records.filter(x => x.id !== old.id);
+      save(); closeSheet(); render(); toast('已删除');
+    };
+  }
+}
+
+/* 详情 */
+function openDetail(id){
+  const r = state.records.find(x => x.id === id);
+  if(!r) return;
+  const c = catMap[r.type] || catMap.other;
+  openSheet(`
+    <h2>这一笔</h2>
+    <div style="display:flex;align-items:center;gap:12px;background:var(--card);border-radius:14px;padding:16px">
+      <div class="ic" style="background:${c.c}1A;color:${c.c};width:46px;height:46px;font-size:21px">${c.e}</div>
+      <div style="flex:1">
+        <div style="font-size:16px;font-weight:600">${esc(r.note || c.n)}</div>
+        <div style="font-size:12.5px;color:var(--grey);margin-top:2px">${c.n} · ${r.date}</div>
+      </div>
+      <div style="font-size:20px;font-weight:650">¥${money(r.amount)}</div>
+    </div>
+    <button class="btn" id="edit">改一下</button>
+    <button class="btn ghost" id="del">删除这一笔</button>
+  `);
+  document.getElementById('edit').onclick = () => openAdd(r.id);
+  document.getElementById('del').onclick = () => {
+    state.records = state.records.filter(x => x.id !== id);
+    save(); closeSheet(); render(); toast('已删除');
+  };
+}
+
+/* 设置 */
+function openSettings(){
+  openSheet(`
+    <h2>设置</h2>
+    <div class="row-btn" id="s-persona"><div>芽芽的人格</div><div class="r">${PERSONAS[state.persona || 'chill'].emo} ${PERSONAS[state.persona || 'chill'].name} <span style="color:var(--arrow)">›</span></div></div>
+    <div class="row-btn" id="s-theme"><div>界面风格</div><div class="r">${THEMES[state.theme || 'auto'].emo} ${THEMES[state.theme || 'auto'].name} <span style="color:var(--arrow)">›</span></div></div>
+    <div class="row-btn" id="s-budget"><div>每月生活费</div><div class="r">¥${money0(state.budget)} <span style="color:var(--arrow)">›</span></div></div>
+    <div class="row-btn" id="s-payday"><div>生活费到账日</div><div class="r">每月 ${paydayOf()} 号 <span style="color:var(--arrow)">›</span></div></div>
+    <div class="row-btn" id="s-remind"><div>记账提醒</div><div class="r">${state.remind ? (state.remindAt || '21:00') : '已关'} <span style="color:var(--arrow)">›</span></div></div>
+    <div class="row-btn" id="s-goal"><div>存钱目标</div><div class="r">${state.goalName ? esc(state.goalName) + ' ¥' + money0(state.goalAmount) : '未设置'} <span style="color:var(--arrow)">›</span></div></div>
+    <div class="row-btn" id="s-clear"><div style="color:var(--red)">清空所有记录</div><div class="r"></div></div>
+  `);
+  document.getElementById('s-persona').onclick = openPersonaForm;
+  document.getElementById('s-theme').onclick = openThemeForm;
+  document.getElementById('s-budget').onclick = openBudgetForm;
+  document.getElementById('s-payday').onclick = openPaydayForm;
+  document.getElementById('s-remind').onclick = openRemindForm;
+  document.getElementById('s-goal').onclick = openGoalForm;
+  document.getElementById('s-clear').onclick = () => {
+    if(confirm('确定清空全部记录？不可恢复')){
+      state.records = []; save(); closeSheet(); render(); toast('已清空');
+    }
+  };
+}
+
+function openNameForm(){
+  openSheet(`
+    <h2>给它起个名</h2>
+    <input id="nm" class="nm-input" type="text" maxlength="12" value="${esc(state.appName || '')}" placeholder="发芽">
+    <p style="font-size:12.5px;color:var(--grey);margin-top:14px;line-height:1.75">
+      最多 12 个字。写「小明的账单」「宿舍生活费」都行，留空就是「发芽」。<br>
+      改的是网页上的称呼；手机桌面那个图标的名字不跟着变。
+    </p>
+    <button class="btn" id="ok">保存</button>
+  `);
+  const inp = document.getElementById('nm');
+  setTimeout(() => { try{ inp.focus(); inp.select(); }catch(e){} }, 130);
+  document.getElementById('ok').onclick = () => {
+    state.appName = inp.value.trim().slice(0, 12);
+    save(); syncTitle(); closeSheet(); render();
+    toast(state.appName ? '改好了' : '回到「发芽」');
+  };
+  inp.onkeydown = e => { if(e.key === 'Enter') document.getElementById('ok').click(); };
+}
+
+function openThemeForm(){
+  const cur = state.theme || 'auto';
+  openSheet(`
+    <h2>界面风格</h2>
+    <p style="font-size:12.5px;color:var(--grey);margin:-8px 0 14px;line-height:1.6">只换颜色，版式一点不动。<br>选好之后，首页右上角那个小图标能一键切日夜。</p>
+    <div class="persona">
+      ${Object.entries(THEMES).map(([k, v]) => `
+        <button class="pcard ${k === cur ? 'on' : ''}" data-k="${k}">
+          <i>${v.emo}</i>
+          <div class="pt"><b>${v.name}</b><s>${v.desc}</s></div>
+          <div class="ck">✓</div>
+        </button>`).join('')}
+    </div>
+  `);
+  document.querySelectorAll('.pcard').forEach(b => {
+    b.onclick = () => {
+      state.theme = b.dataset.k;
+      save(); applyTheme(); closeSheet(); render();
+      toast(THEMES[b.dataset.k].name);
+    };
+  });
+}
+
+function openPersonaForm(){
+  const P = state.persona || 'chill';
+  openSheet(`
+    <h2>换一只芽</h2>
+    <p style="font-size:12.5px;color:var(--grey);margin:-8px 0 14px;line-height:1.6">同样的数字，不同的口气。<br>选一个你真听得进去的。</p>
+    <div class="persona">
+      ${Object.entries(PERSONAS).map(([k, v]) => `
+        <button class="pcard ${k === P ? 'on' : ''}" data-k="${k}">
+          <i>${v.emo}</i>
+          <div class="pt"><b>${v.name}</b><s>${v.desc}</s></div>
+          <div class="ck">✓</div>
+        </button>`).join('')}
+    </div>
+  `);
+  document.querySelectorAll('.pcard').forEach(b => {
+    b.onclick = () => {
+      state.persona = b.dataset.k;
+      save(); closeSheet(); render(); toast('换好了');
+    };
+  });
+}
+
+function openBudgetForm(){
+  openSheet(`
+    <h2>每月生活费</h2>
+    <div class="money"><span>¥</span><input id="b" type="number" inputmode="numeric" value="${state.budget}" placeholder="2000"></div>
+    <p style="font-size:12.5px;color:var(--grey);margin-top:12px">按你每月实际到账填，芽芽靠这个判断你花得紧不紧。</p>
+    <button class="btn" id="ok">保存</button>
+  `);
+  document.getElementById('ok').onclick = () => {
+    const v = parseFloat(document.getElementById('b').value);
+    if(!(v > 0)) return toast('填个数字');
+    state.budget = Math.round(v); save(); closeSheet(); render(); toast('已保存');
+  };
+}
+
+function openPaydayForm(){
+  const cur = paydayOf();
+  openSheet(`
+    <h2>生活费到账日</h2>
+    <div class="money"><input id="pd" type="number" inputmode="numeric" min="1" max="31" value="${cur}" placeholder="1"><span style="font-size:17px;margin-left:6px">号</span></div>
+    <p style="font-size:12.5px;color:var(--grey);margin-top:12px;line-height:1.75">填你实际收到生活费那天（1–31 号）。<br>芽芽按「到账日 → 下个到账日前一天」算一期，不再按自然月。</p>
+    <p style="font-size:12.5px;color:var(--grey);margin-top:6px">例：填 15，就是 11/15 到 12/14 算一期。<br>填 30 或 31 也行，小月会落到当月最后一天。</p>
+    <button class="btn" id="ok">保存</button>
+  `);
+  document.getElementById('ok').onclick = () => {
+    const v = Math.round(parseFloat(document.getElementById('pd').value));
+    if(!(v >= 1 && v <= 31)) return toast('填 1 到 31');
+    state.payday = v; save(); closeSheet(); render(); toast('已改成每月 ' + v + ' 号');
+  };
+}
+
+function openRemindForm(){
+  const on = !!state.remind;
+  openSheet(`
+    <h2>记账提醒</h2>
+    <div class="row-btn" id="r-toggle"><div>到点提醒我</div><div class="r">${on ? '已开' : '已关'} <span style="color:var(--arrow)">›</span></div></div>
+    <div class="field" style="margin-top:14px">
+      <input id="r-time" type="time" value="${state.remindAt || '21:00'}" style="flex:0 0 auto;width:auto">
+      <span style="font-size:13px;color:var(--grey);margin-left:10px">每天这个时间</span>
+    </div>
+    <p style="font-size:12.5px;color:var(--grey);margin-top:12px;line-height:1.75">
+      到点了、今天又还没记，芽芽会出来说一句。<br>
+      只在网页开着时有效，关掉页面就收不到。<br>
+      想要锁屏也能弹，就在弹出询问时允许通知。
+    </p>
+    <button class="btn" id="ok">保存</button>
+  `);
+  const toggle = document.getElementById('r-toggle');
+  let cur = on;
+  const paint = () => {
+    toggle.querySelector('.r').innerHTML = (cur ? '已开' : '已关') + ' <span style="color:var(--arrow)">›</span>';
+  };
+  toggle.onclick = () => { cur = !cur; paint(); };
+  document.getElementById('ok').onclick = () => {
+    state.remind = cur;
+    state.remindAt = document.getElementById('r-time').value || '21:00';
+    if(cur) askNotify();
+    save(); closeSheet(); render();
+    toast(cur ? ('每天 ' + state.remindAt + ' 提醒你') : '已关掉提醒');
+  };
+}
+
+function openGoalForm(){  openSheet(`
+    <h2>存钱目标</h2>
+    <div class="field"><input id="gn" placeholder="想要什么（如 新耳机）" maxlength="16" value="${esc(state.goalName||'')}"></div>
+    <div class="field"><input id="ga" type="number" inputmode="numeric" placeholder="多少钱" value="${state.goalAmount||''}"></div>
+    <button class="btn" id="ok">保存</button>
+  `);
+  document.getElementById('ok').onclick = () => {
+    const n = document.getElementById('gn').value.trim();
+    const a = parseFloat(document.getElementById('ga').value);
+    state.goalName = n;
+    state.goalAmount = a > 0 ? Math.round(a) : 0;
+    save(); closeSheet(); render(); toast('已保存');
+  };
+}
+
+/* 导入导出 */
+function doExport(){
+  const data = JSON.stringify({v:1, exported: new Date().toISOString(), state}, null, 2);
+  const blob = new Blob([data], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `发芽备份_${today()}.json`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+  toast('已导出');
+}
+function doImport(){
+  const inp = document.createElement('input');
+  inp.type = 'file'; inp.accept = '.json,application/json';
+  inp.onchange = () => {
+    const f = inp.files && inp.files[0];
+    if(!f) return;
+    const fr = new FileReader();
+    fr.onload = () => {
+      try{
+        const d = JSON.parse(fr.result);
+        const s = d.state || d;
+        state = link(migrate(s));
+        save(); render(); toast('恢复成功');
+      }catch(e){ toast('文件读不了'); }
+    };
+    fr.readAsText(f);
+  };
+  inp.click();
+}
+
+/* ============ 路由
+   一个助手会长出很多模块，先把地址栏占住：
+   #/ledger 记账 · #/stats 统计 · #/goal 目标
+   以后加「待办」，只需在 ROUTES 里加一行 + 写一个 viewTodo()。 */
+const ROUTES = {book:'#/ledger', stats:'#/stats', goal:'#/goal', ddl:'#/ddl'};
+const ROUTE_OF = Object.fromEntries(Object.entries(ROUTES).map(([k, v]) => [v, k]));
+
+function go(v){
+  tab = v;
+  try{ history.replaceState(null, '', ROUTES[v] || '#/ledger'); }catch(e){}
+  window.scrollTo({top:0});
+  render();
+}
+(function initRoute(){
+  const k = ROUTE_OF[location.hash];
+  if(k) tab = k;
+  else { try{ history.replaceState(null, '', ROUTES[tab] || '#/ledger'); }catch(e){} }
+})();
+
+/* 入场动画：只在这张页面第一次渲染时播，之后切 tab 不再重来 */
+let INTRO_PLAYED = false;
+function playIntro(){
+  if(INTRO_PLAYED) return;
+  INTRO_PLAYED = true;
+  const els = document.querySelectorAll('.top, .sprout svg, .bubble, .hero, .card, nav, .fab');
+  if(!els.length){ document.body.classList.remove('intro'); return; }
+  els.forEach((el, i) => { el.style.animationDelay = (0.04 + i * 0.055).toFixed(3) + 's'; });
+  setTimeout(() => {
+    document.body.classList.remove('intro');
+    els.forEach(el => { el.style.animationDelay = ''; });
+  }, 1250);
+}
+
+/* ============ 事件 ============ */
+document.getElementById('nav').onclick = e => {
+  const b = e.target.closest('button[data-v]');
+  if(!b) return;
+  go(b.dataset.v);
+};
+document.getElementById('fab').onclick = () => (tab === 'ddl' ? openDdlForm() : openAdd());
+
+applyTheme();
+syncTitle();
+render();
+playIntro();
+startRemind();
+
+/* 去掉托管平台塞进来的角标（只在别人家的地盘上才有，删干净不影响功能） */
+(function(){
+  const kill = () => {
+    document.querySelectorAll('#nl-badge-frame, iframe[id^="nl-badge"], script[data-nf-variant]').forEach(n => n.remove());
+  };
+  kill();
+  new MutationObserver(kill).observe(document.documentElement, {childList:true, subtree:true});
+  [200, 800, 2000, 5000].forEach(ms => setTimeout(kill, ms));
+})();
+
+/* 离线兜底：装了 Service Worker 之后断网也能打开 */
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  });
+}
+</script>
+</body>
+</html>
